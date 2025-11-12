@@ -1,74 +1,42 @@
-## Concept Note: Patient-Provider Secure Chat Application
----
-### 1. Project Goal and Concept
+## Telehealth & Remote Consultation Hub
 
-The primary goal of this Android application is to establish a **secure, auditable, and context-aware messaging channel** between a patient and their assigned healthcare provider(s) or care team. Unlike standard messaging apps, every message exchanged will be securely stored and represented as a **FHIR `Communication` resource** on a central server, making the interaction part of the official, accessible electronic health record (EHR).
+### Goal
 
-This project requires demonstrating secure authentication and the handling of near-real-time data exchange.
+To build a mobile app that connects a local health worker (CHW) in a village with a doctor at a main hospital for **real-time video or chat consultations**. The app uses FHIR to make sure all patient data shared is secure, organized, and saved as a medical record.
 
-### 2. Core Functionality & Workflow
+### How It Works (3 Simple Steps)
 
-The application workflow centers on secure authentication, message exchange, and FHIR resource creation.
+#### 1. Start the Session
 
-#### Phase 1: Authentication and Context Retrieval
-
-1. **Secure Login (SMART on FHIR Mock):**
+- **Request:** The CHW uses the app to ask a doctor for a consult (creates a FHIR **`ServiceRequest`**).
     
-    - The user (simulated as either a **`Patient`** or a **`Practitioner`**) authenticates using a mock OAuth 2.0/SMART on FHIR flow. This process establishes the user's identity and grants the app specific permissions (scopes) to access and write FHIR data.
-        
-2. **Context Establishment (FHIR Read):**
+- **Connection:** When the doctor accepts, the app starts a video or chat call and records the details of the session (FHIR **`Encounter`**).
     
-    - Based on the authenticated user:
-        
-        - **Patient View:** The app reads the patient's record (`Patient` resource) and identifies linked providers (e.g., via `CareTeam` or searching for `Practitioner` resources associated with the patient).
-            
-        - **Practitioner View:** The app reads the practitioner's record (`Practitioner` resource) and retrieves a list of their assigned patients.
-            
-3. **Chat Session Initialization:**
-    
-    - The user selects a contact (e.g., a patient selects their doctor) to initiate a chat session.
-        
 
-#### Phase 2: Message Exchange and Real-Time Setup
+#### 2. Share Data Live
 
-1. **Real-time Infrastructure:**
+- **Vitals Input:** During the call, the CHW enters the patient's vitals (like heart rate or temperature) into the app.
     
-    - Since FHIR servers typically use REST, a separate, intermediate layer is required for real-time chat. This layer could be simulated using:
-        
-        - **Polling:** The app polls the FHIR server for new `Communication` resources every few seconds (simple, but inefficient).
-            
-        - **WebSockets/Firebase Mock:** A more realistic approach uses a real-time service (like Firebase Realtime Database or a WebSockets server) to signal the arrival of a new message.
-            
-2. **Sending a Message:**
+- **FHIR Data:** The app immediately converts this input into secure FHIR **`Observation`** resources and sends them to the server.
     
-    - The user types a message and hits send.
-        
-    - The Android app **immediately** displays the message in the chat UI (optimistic update).
-        
-    - Simultaneously, the app constructs a new FHIR **`Communication`** resource containing:
-        
-        - The message content (in the `payload`).
-            
-        - The sender and recipient (`sender` and `recipient` fields, linked to the `Patient` and `Practitioner` resources).
-            
-        - The date/time (`sent` field).
-            
-    - The app uses an HTTP POST request to submit the new **`Communication`** resource to the FHIR server.
-        
-3. **Receiving a Message:**
+- **Doctor View:** The doctor sees the patient's data instantly update on their screen, helping them make a better decision.
     
-    - The real-time infrastructure (or polling mechanism) alerts the app to a new message.
-        
-    - The app fetches the newest **`Communication`** resource from the server (HTTP GET).
-        
-    - The app parses the FHIR resource and updates the chat UI on the recipient's device.
-        
+- **Messaging:** Any chat messages are saved as FHIR **`Communication`** resources.
+    
 
-### 3. Key FHIR Resources Utilized
+#### 3. Finish & Follow Up
 
-|**FHIR Resource**|**Role in Project**|
-|---|---|
-|**`Communication`**|The central resource for storing every message. It ensures messages are traceable, auditable, and linked to the correct patient and provider.|
-|**`Patient`**|Used to identify the patient sending or receiving the message.|
-|**`Practitioner`**|Used to identify the healthcare provider sending or receiving the message.|
-|**`CareTeam` (Optional)**|Can be used to list groups of providers available for communication.|
+- **Doctor's Orders:** The doctor uses the app to create a task for the patient (e.g., "Take this medication" or "Get a lab test") using a FHIR **`ServiceRequest`**.
+    
+- **Record:** The app closes the session by marking the FHIR **`Encounter`** as complete.
+    
+
+### Key FHIR Tools Used
+
+- **`Observation`:** For sharing vitals and symptoms live.
+    
+- **`Communication`:** For saving the chat history.
+    
+- **`Encounter`:** For recording the consultation itself.
+    
+- **`ServiceRequest`:** For starting the consult and ordering follow-up actions.

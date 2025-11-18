@@ -1,0 +1,19 @@
+Index: README.md
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>## Telehealth & Remote Consultation Hub\r\n\r\n### Description\r\n\r\nAn app facilitating real-time (video/chat) consultations between a CHW (Community Health Worker) in a remote village and a doctor at a district hospital. The CHW can share patient vitals and symptoms using the FHIR data within the session.\r\n\r\n### Goal\r\n\r\nTo build a mobile app that connects a CHW in a village with a doctor at a main hospital for **real-time video or chat consultations**. The app uses FHIR to make sure all patient data shared is secure, organized, and saved as a medical record.\r\n\r\n### How It Works (3 Simple Steps)\r\n\r\n#### 1. Start the Session\r\n\r\n- **Request:** The CHW uses the app to ask a doctor for a consult (creates a FHIR **`ServiceRequest`**).\r\n    \r\n- **Connection:** When the doctor accepts, the app starts a video or chat call and records the details of the session (FHIR **`Encounter`**).\r\n    \r\n\r\n#### 2. Share Data Live\r\n\r\n- **Vitals Input:** During the call, the CHW enters the patient's vitals (like heart rate or temperature) into the app.\r\n    \r\n- **FHIR Data:** The app immediately converts this input into secure FHIR **`Observation`** resources and sends them to the server.\r\n    \r\n- **Doctor View:** The doctor sees the patient's data instantly update on their screen, helping them make a better decision.\r\n    \r\n- **Messaging:** Any chat messages are saved as FHIR **`Communication`** resources.\r\n    \r\n\r\n#### 3. Finish & Follow Up\r\n\r\n- **Doctor's Orders:** The doctor uses the app to create a task for the patient (e.g., \"Take this medication\" or \"Get a lab test\") using a FHIR **`ServiceRequest`**.\r\n    \r\n- **Record:** The app closes the session by marking the FHIR **`Encounter`** as complete.\r\n    \r\n\r\n### Key FHIR Tools Used\r\n\r\n- **`Observation`:** For sharing vitals and symptoms live.\r\n    \r\n- **`Communication`:** For saving the chat history.\r\n    \r\n- **`Encounter`:** For recording the consultation itself.\r\n    \r\n- **`ServiceRequest`:** For starting the consult and ordering follow-up actions.
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/README.md b/README.md
+--- a/README.md	(revision 6b89fd9bcf86d5207a3692ab9a3073999df8db97)
++++ b/README.md	(date 1763483059045)
+@@ -6,7 +6,7 @@
+ 
+ ### Goal
+ 
+-To build a mobile app that connects a CHW in a village with a doctor at a main hospital for **real-time video or chat consultations**. The app uses FHIR to make sure all patient data shared is secure, organized, and saved as a medical record.
++To build a mobile app that connects a local health worker (CHW) in a village with a doctor at a main hospital for **real-time video or chat consultations**. The app uses FHIR to make sure all patient data shared is secure, organized, and saved as a medical record.
+ 
+ ### How It Works (3 Simple Steps)
+ 

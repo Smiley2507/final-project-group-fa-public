@@ -1,93 +1,46 @@
-# final-project-group-fa
+## Telehealth & Remote Consultation Hub
 
+### Description
 
+An app facilitating real-time (video/chat) consultations between a CHW in a remote village and a doctor at a district hospital. The CHW can share patient vitals and symptoms using the FHIR data within the session.
 
-## Getting started
+### Goal
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+To build a mobile app that connects a local health worker (CHW) in a village with a doctor at a main hospital for **real-time video or chat consultations**. The app uses FHIR to make sure all patient data shared is secure, organized, and saved as a medical record.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+### How It Works (3 Simple Steps)
 
-## Add your files
+#### 1. Start the Session
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- **Request:** The CHW uses the app to ask a doctor for a consult (creates a FHIR **`ServiceRequest`**).
+    
+- **Connection:** When the doctor accepts, the app starts a video or chat call and records the details of the session (FHIR **`Encounter`**).
+    
 
-```
-cd existing_repo
-git remote add origin https://gitlab.com/smiley2507-group/final-project-group-fa.git
-git branch -M main
-git push -uf origin main
-```
+#### 2. Share Data Live
 
-## Integrate with your tools
+- **Vitals Input:** During the call, the CHW enters the patient's vitals (like heart rate or temperature) into the app.
+    
+- **FHIR Data:** The app immediately converts this input into secure FHIR **`Observation`** resources and sends them to the server.
+    
+- **Doctor View:** The doctor sees the patient's data instantly update on their screen, helping them make a better decision.
+    
+- **Messaging:** Any chat messages are saved as FHIR **`Communication`** resources.
+    
 
-- [ ] [Set up project integrations](https://gitlab.com/smiley2507-group/final-project-group-fa/-/settings/integrations)
+#### 3. Finish & Follow Up
 
-## Collaborate with your team
+- **Doctor's Orders:** The doctor uses the app to create a task for the patient (e.g., "Take this medication" or "Get a lab test") using a FHIR **`ServiceRequest`**.
+    
+- **Record:** The app closes the session by marking the FHIR **`Encounter`** as complete.
+    
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Key FHIR Tools Used
 
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+- **`Observation`:** For sharing vitals and symptoms live.
+    
+- **`Communication`:** For saving the chat history.
+    
+- **`Encounter`:** For recording the consultation itself.
+    
+- **`ServiceRequest`:** For starting the consult and ordering follow-up actions.

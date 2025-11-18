@@ -192,6 +192,7 @@ Requirements are categorized by implementation priority:
 *   FHIR resource names are capitalized and formatted as code (e.g., `Observation`, `Encounter`)
 
 1.5.4 Diagram Notation
+
 *   UML notation is used for use case diagrams and class diagrams
 *   Data Flow Diagrams follow Yourdon-DeMarco notation
 *   UI mockups are created using industry-standard prototyping tools (Figma)

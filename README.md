@@ -2,11 +2,11 @@
 
 ### Description
 
-An app facilitating real-time (video/chat) consultations between a CHW in a remote village and a doctor at a district hospital. The CHW can share patient vitals and symptoms using the FHIR data within the session.
+An app facilitating real-time (video/chat) consultations between a CHW (Community Health Worker) in a remote village and a doctor at a district hospital. The CHW can share patient vitals and symptoms using the FHIR data within the session.
 
 ### Goal
 
-To build a mobile app that connects a local health worker (CHW) in a village with a doctor at a main hospital for **real-time video or chat consultations**. The app uses FHIR to make sure all patient data shared is secure, organized, and saved as a medical record.
+To build a mobile app that connects a CHW in a village with a doctor at a main hospital for **real-time video or chat consultations**. The app uses FHIR to make sure all patient data shared is secure, organized, and saved as a medical record.
 
 ### How It Works (3 Simple Steps)
 

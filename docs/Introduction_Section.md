@@ -1,4 +1,7 @@
-1. INTRODUCTION1.1 Purpose
+**1. INTRODUCTION**
+
+ *1.1 Purpose*
+
    This Software Requirements Specification (SRS) document provides a complete and detailed description of the Telehealth & Remote Consultation Hub system. The purpose of this document is to:
 
 *   Define the functional and non-functional requirements for the telehealth mobile application
@@ -16,6 +19,7 @@ The intended audience for this document includes:
 *   System architects designing the technical infrastructure
 
 1.2 Scope
+
 1.2.1 System Overview
 The Telehealth & Remote Consultation Hub is a mobile application designed to bridge the healthcare gap between remote villages and district hospitals by enabling real-time medical consultations. The system facilitates secure, FHIR-compliant communication between Community Health Workers (CHWs) stationed in underserved areas and qualified medical doctors at main healthcare facilities.
 

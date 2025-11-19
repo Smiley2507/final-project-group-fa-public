@@ -5,9 +5,25 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="2428d663-97ff-49a8-8a4e-d01bd4b7c6c9" name="Changes" comment="25900:">
-      <change afterPath="$PROJECT_DIR$/useCaseDiagram/Group FA Use Case Diagram description.docx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.13/fileHashes/fileHashes.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.13/fileHashes/fileHashes.bin" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/8.13/fileHashes/fileHashes.lock" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/8.13/fileHashes/fileHashes.lock" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gradle/config.properties" beforeDir="false" afterPath="$PROJECT_DIR$/.gradle/config.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Entity_Documentation_Tables.docx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Telehealth.docx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/UML-Class_Diagram.drawio.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/local.properties" beforeDir="false" afterPath="$PROJECT_DIR$/local.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/useCaseDiagram/Group FA Use Case Diagram description.docx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/useCaseDiagram/Group FA Use Case Diagram description.pdf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/useCaseDiagram/UML1.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/useCaseDiagram/UseCaseDiagramDocumentation.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/useCaseDiagram/media/Use Case Diagram mob.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/useCaseDiagram/media/Use Case Diagram1 mob.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/useCaseDiagram/media/Use Case Diagram2 mob.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/useCaseDiagram/~$oup FA Use Case Diagram description.docx" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -17,7 +33,7 @@
   <component name="ClangdSettings">
     <option name="formatViaClangd" value="false" />
   </component>
-  <component name="ExecutionTargetManager" SELECTED_TARGET="device_and_snapshot_combo_box_target[DeviceId(pluginId=LocalEmulator, isTemplate=false, identifier=path=C:\Users\Don Beni Effata\.android\avd\Medium_Phone.avd)]" />
+  <component name="ExecutionTargetManager" SELECTED_TARGET="device_and_snapshot_combo_box_target[DeviceId(pluginId=LocalEmulator, isTemplate=false, identifier=path=/home/celse/.android/avd/Medium_Phone.avd)]" />
   <component name="ExternalProjectsData">
     <projectState path="$PROJECT_DIR$">
       <ProjectState />
@@ -81,7 +97,8 @@
     &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
     &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
     &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;25900&quot;
+    &quot;com.google.services.firebase.aqiPopupShown&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;develop&quot;
   }
 }</component>
   <component name="RecentsManager">

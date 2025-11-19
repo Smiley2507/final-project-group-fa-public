@@ -372,58 +372,12 @@ The **Level 1 DFD** decomposes the Telehealth System into internal processes, de
 
 The following are sample screens from the **Telehealth & Remote Consultation Hub** application. Each screen highlights core functionalities and demonstrates the user interface design direction.
 
-<div style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;">
-
-  <div style="flex: 1 1 45%; text-align: center;">
-    <img src="media/telehealth_ui_1.png" alt="Telehealth UI 1" style="width:100%; border-radius: 8px;"/>
-    <p>Screen 1</p>
-  </div>
-
-  <div style="flex: 1 1 45%; text-align: center;">
-    <img src="media/telehealth_ui_2.png" alt="Telehealth UI 2" style="width:100%; border-radius: 8px;"/>
-    <p>Screen 2</p>
-  </div>
-
-  <div style="flex: 1 1 45%; text-align: center;">
-    <img src="media/telehealth_ui_3.png" alt="Telehealth UI 3" style="width:100%; border-radius: 8px;"/>
-    <p>Screen 3</p>
-  </div>
-
-  <div style="flex: 1 1 45%; text-align: center;">
-    <img src="media/telehealth_ui_4.png" alt="Telehealth UI 4" style="width:100%; border-radius: 8px;"/>
-    <p>Screen 4</p>
-  </div>
-
-  <div style="flex: 1 1 45%; text-align: center;">
-    <img src="media/telehealth_ui_5.png" alt="Telehealth UI 5" style="width:100%; border-radius: 8px;"/>
-    <p>Screen 5</p>
-  </div>
-
-  <div style="flex: 1 1 45%; text-align: center;">
-    <img src="media/telehealth_ui_6.png" alt="Telehealth UI 6" style="width:100%; border-radius: 8px;"/>
-    <p>Screen 6</p>
-  </div>
-
-  <div style="flex: 1 1 45%; text-align: center;">
-    <img src="media/telehealth_ui_7.png" alt="Telehealth UI 7" style="width:100%; border-radius: 8px;"/>
-    <p>Screen 7</p>
-  </div>
-
-  <div style="flex: 1 1 45%; text-align: center;">
-    <img src="media/telehealth_ui_8.png" alt="Telehealth UI 8" style="width:100%; border-radius: 8px;"/>
-    <p>Screen 8</p>
-  </div>
-
-  <div style="flex: 1 1 45%; text-align: center;">
-    <img src="media/telehealth_ui_9.png" alt="Telehealth UI 9" style="width:100%; border-radius: 8px;"/>
-    <p>Screen 9</p>
-  </div>
-
-  <div style="flex: 1 1 45%; text-align: center;">
-    <img src="media/telehealth_ui_10.png" alt="Telehealth UI 10" style="width:100%; border-radius: 8px;"/>
-    <p>Screen 10</p>
-  </div>
-
-</div>
+| Screen                                               | Screen                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------- |
+| ![UI 1](media/telehealth_ui_1.png) <br> **Screen 1** | ![UI 2](media/telehealth_ui_2.png) <br> **Screen 2**    |
+| ![UI 3](media/telehealth_ui_3.png) <br> **Screen 3** | ![UI 4](media/telehealth_ui_4.png) <br> **Screen 4**    |
+| ![UI 5](media/telehealth_ui_5.png) <br> **Screen 5** | ![UI 6](media/telehealth_ui_6.png) <br> **Screen 6**    |
+| ![UI 7](media/telehealth_ui_7.png) <br> **Screen 7** | ![UI 8](media/telehealth_ui_8.png) <br> **Screen 8**    |
+| ![UI 9](media/telehealth_ui_9.png) <br> **Screen 9** | ![UI 10](media/telehealth_ui_10.png) <br> **Screen 10** |
 
 

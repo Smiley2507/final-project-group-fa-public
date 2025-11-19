@@ -1,6 +1,6 @@
 **1. INTRODUCTION**
 
- *1.1 Purpose*
+ *1.1 PURPOSE*
 
    This Software Requirements Specification (SRS) document provides a complete and detailed description of the Telehealth & Remote Consultation Hub system. The purpose of this document is to:
 
@@ -21,9 +21,11 @@ The intended audience for this document includes:
 1.2 Scope
 
 1.2.1 System Overview
+
 The Telehealth & Remote Consultation Hub is a mobile application designed to bridge the healthcare gap between remote villages and district hospitals by enabling real-time medical consultations. The system facilitates secure, FHIR-compliant communication between Community Health Workers (CHWs) stationed in underserved areas and qualified medical doctors at main healthcare facilities.
 
 1.2.2 Product Functions
+
 The system will provide the following core functionalities:
 
 **Consultation Management**
@@ -57,11 +59,12 @@ The system will provide the following core functionalities:
 *   Secure patient data transmission and storage
 *   Consultation history and medical records management
 *   Service request creation and tracking
-*   Mobile-responsive user interface for Android and iOS platforms
+*   Mobile-responsive user interface for Android 
 *   Offline data capture with automatic synchronization
 *   Push notifications for consultation requests and updates
 
 1.2.4 Out-of-Scope Features
+
 The following features are explicitly excluded from the current system scope:
 
 *   Electronic prescribing with direct pharmacy integration
@@ -100,6 +103,7 @@ The following features are explicitly excluded from the current system scope:
 *   Scalable model for healthcare delivery
 
 1.3 Definitions, Acronyms, and Abbreviations
+
 1.3.1 Definitions
 
 | Term | Definition |
@@ -135,6 +139,7 @@ The following features are explicitly excluded from the current system scope:
 | WHO | World Health Organization |
 
 1.4 References
+
 1.4.1 Standards and Specifications
 *   **HL7 FHIR R4 Specification**
     *   Health Level Seven International. (2019). *FHIR Release 4 (R4)*.
@@ -175,7 +180,9 @@ The following features are explicitly excluded from the current system scope:
     *   [Healthcare data security evaluation - internal document]
 
 1.5 Document Conventions
+
 1.5.1 Requirement Identification
+
 Throughout this document, requirements are uniquely identified using the following notation:
 
 *   **FR-XXX**: Functional Requirements (e.g., `FR-001`, `FR-002`)

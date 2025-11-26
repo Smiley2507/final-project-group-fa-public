@@ -1,3 +1,123 @@
 <resources>
-    <string name="app_name">Final Project Group FA</string>
+    <!-- App Name -->
+    <string name="app_name">HealthConnect</string>
+    
+    <!-- User Roles -->
+    <string-array name="user_roles">
+        <item>Community Health Worker (CHW)</item>
+        <item>Doctor/Nurse</item>
+        <item>Admin</item>
+    </string-array>
+    
+    <!-- Consultation Priorities -->
+    <string-array name="consultation_priorities">
+        <item>Routine</item>
+        <item>High</item>
+        <item>Urgent</item>
+        <item>Emergency</item>
+    </string-array>
+    
+    <!-- Dashboard Strings -->
+    <string name="welcome_back">Welcome back, Dr. %1$s!</string>
+    <string name="doctor_dashboard_summary">You have %1$d pending consultations and %2$d patients today</string>
+    <string name="chw_dashboard_summary">You have %1$d active patients and %2$d pending tasks</string>
+    <string name="quick_actions">Quick Actions</string>
+    <string name="upcoming_consultations">Upcoming Consultations</string>
+    <string name="no_upcoming_consultations">No upcoming consultations</string>
+    <string name="view_all">View All</string>
+    <string name="quick_action">Quick Action</string>
+    
+    <!-- Menu Items -->
+    <string name="menu_home">Home</string>
+    <string name="menu_patients">Patients</string>
+    <string name="menu_consultations">Consultations</string>
+    <string name="menu_assessments">Assessments</string>
+    <string name="menu_profile">Profile</string>
+    
+    <!-- Doctor Dashboard Actions -->
+    <string name="view_patients">View Patients</string>
+    <string name="start_consultation">Start Consultation</string>
+    <string name="view_schedule">View Schedule</string>
+    <string name="view_reports">View Reports</string>
+    
+    <!-- KPI Card Titles -->
+    <string name="kpi_total_patients">Total Patients</string>
+    <string name="kpi_pending_requests">Pending Requests</string>
+    <string name="kpi_active_consultations">Active Consultations</string>
+    <string name="kpi_completed_today">Completed Today</string>
+    <string name="kpi_urgent_cases">Urgent Cases</string>
+    <string name="kpi_available_slots">Available Slots</string>
+    
+    <!-- Dashboard Summary -->
+    <string name="welcome_doctor">Welcome, %1$s!</string>
+    <string name="no_activity_summary">No recent activity to show</string>
+    <plurals name="pending_requests_summary">
+        <item quantity="one">%d pending request</item>
+        <item quantity="other">%d pending requests</item>
+    </plurals>
+    <plurals name="active_consultations_summary">
+        <item quantity="one">%d active consultation</item>
+        <item quantity="other">%d active consultations</item>
+    </plurals>
+    <plurals name="completed_today_summary">
+        <item quantity="one">%d consultation completed today</item>
+        <item quantity="other">%d consultations completed today</item>
+    </plurals>
+    
+    <!-- Common -->
+    <string name="error_loading_data">Error loading data. Please try again.</string>
+    <string name="retry">Retry</string>
+    <string name="loading">Loading…</string>
+    <string name="no_data_available">No data available</string>
+    
+    <!-- Consultation Status -->
+    <string name="status_pending">Pending</string>
+    <string name="status_in_progress">In Progress</string>
+    <string name="status_completed">Completed</string>
+    <string name="status_cancelled">Cancelled</string>
+    
+    <!-- Buttons -->
+    <string name="new_consultation">New Consultation</string>
+    <string name="button_start">Start</string>
+    <string name="button_view">View</string>
+    <string name="button_edit">Edit</string>
+    <string name="button_delete">Delete</string>
+    <string name="button_save">Save</string>
+    <string name="button_cancel">Cancel</string>
+    
+    <!-- Messages -->
+    <string name="message_operation_successful">Operation completed successfully</string>
+    <string name="message_operation_failed">Operation failed. Please try again.</string>
+    
+    <!-- Form Labels -->
+    <string name="label_patient_name">Patient Name</string>
+    <string name="label_date">Date</string>
+    <string name="label_time">Time</string>
+    <string name="label_notes">Notes</string>
+    <string name="label_priority">Priority</string>
+    <string name="label_status">Status</string>
+    
+    <!-- Tab Titles -->
+    <string name="tab_today">Today</string>
+    <string name="tab_upcoming">Upcoming</string>
+    <string name="tab_completed">Completed</string>
+    
+    <!-- Empty States -->
+    <string name="empty_state_title">Nothing here yet</string>
+    <string name="empty_state_subtitle">When you have items, they will appear here</string>
+    
+    <!-- Error Messages -->
+    <string name="error_network">Network error. Please check your connection.</string>
+    <string name="error_server">Server error. Please try again later.</string>
+    <string name="error_unknown">An unknown error occurred</string>
+    
+    <!-- Success Messages -->
+    <string name="success_consultation_scheduled">Consultation scheduled successfully</string>
+    <string name="success_patient_updated">Patient information updated</string>
+    <string name="success_profile_updated">Profile updated successfully</string>
+    
+    <!-- Validation Messages -->
+    <string name="validation_required">This field is required</string>
+    <string name="validation_invalid_email">Please enter a valid email address</string>
+    <string name="validation_invalid_phone">Please enter a valid phone number</string>
 </resources>

@@ -26,6 +26,11 @@
     <string name="no_upcoming_consultations">No upcoming consultations</string>
     <string name="view_all">View All</string>
     <string name="quick_action">Quick Action</string>
+    <string name="dashboard_summary">Dashboard Summary</string>
+    <string name="add_patient">Add Patient</string>
+    <string name="record_vitals">Record Vitals</string>
+    <string name="request_consultation">Request Consultation</string>
+
     
     <!-- Menu Items -->
     <string name="menu_home">Home</string>
@@ -120,4 +125,12 @@
     <string name="validation_required">This field is required</string>
     <string name="validation_invalid_email">Please enter a valid email address</string>
     <string name="validation_invalid_phone">Please enter a valid phone number</string>
+
+    <string name="recent_activity">Recent Activity</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_patients">Patients</string>
+    <string name="nav_consultations">Consultations</string>
+    <string name="nav_reports">Reports</string>
+    <string name="chw_dashboard_title">CHW Dashboard</string>
+    <string name="welcome_chw">Welcome, %1$s!</string>
 </resources>

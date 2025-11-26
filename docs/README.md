@@ -117,12 +117,7 @@ Users:
 | **Communication** | Chat messages |
 
 ---
-
-# 7. Conclusion
-
-This simplified SRS provides a clear overview of how the Telehealth system works, key features, user roles, and the data flow. It gives the team everything needed to begin implementation while being easy to understand and follow.
-
-## 🎨 UI Design
+# 7. UI Design
 
 The following are sample screens from the **Telehealth & Remote Consultation Hub** application. Each screen highlights core functionalities and demonstrates the user interface design direction.
 
@@ -134,4 +129,6 @@ The following are sample screens from the **Telehealth & Remote Consultation Hub
 | ![UI 7](media/telehealth_ui_7.png) <br> **Screen 7** | ![UI 8](media/telehealth_ui_8.png) <br> **Screen 8**    |
 | ![UI 9](media/telehealth_ui_9.png) <br> **Screen 9** | ![UI 10](media/telehealth_ui_10.png) <br> **Screen 10** |
 
+# 8. Conclusion
 
+This simplified SRS provides a clear overview of how the Telehealth system works, key features, user roles, and the data flow. It gives the team everything needed to begin implementation while being easy to understand and follow.

@@ -119,7 +119,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void updateAuthUI(String role) {
-        if ("Community Health Worker (CHW)".equals(role) || "Doctor / Nurse".equals(role)) {
+        if ("Community Health Worker (CHW)".equals(role) || "Doctor/Nurse".equals(role)) {
             phoneAuthLayout.setVisibility(View.VISIBLE);
             emailAuthLayout.setVisibility(View.GONE);
         } else {

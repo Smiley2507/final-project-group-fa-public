@@ -1,39 +1,45 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.FinalProjectGroupFA" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/blue_500</item>
-        <item name="colorPrimaryVariant">@color/blue_700</item>
-        <item name="colorOnPrimary">@color/white</item>
+        <!-- Material 3 Color System -->
+        <item name="colorPrimary">@color/md_theme_light_primary</item>
+        <item name="colorOnPrimary">@color/md_theme_light_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/md_theme_light_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/md_theme_light_onPrimaryContainer</item>
         
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/blue_200</item>
-        <item name="colorSecondaryVariant">@color/blue_400</item>
-        <item name="colorOnSecondary">@color/black</item>
+        <item name="colorSecondary">@color/md_theme_light_secondary</item>
+        <item name="colorOnSecondary">@color/md_theme_light_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/md_theme_light_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/md_theme_light_onSecondaryContainer</item>
         
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor">@color/blue_700</item>
-        <item name="android:navigationBarColor">@color/white</item>
+        <item name="colorTertiary">@color/md_theme_light_tertiary</item>
+        <item name="colorOnTertiary">@color/md_theme_light_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/md_theme_light_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/md_theme_light_onTertiaryContainer</item>
         
-        <!-- Surface colors -->
-        <item name="android:colorBackground">@color/background</item>
-        <item name="colorSurface">@color/surface</item>
-        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorError">@color/md_theme_light_error</item>
+        <item name="colorOnError">@color/md_theme_light_onError</item>
+        <item name="colorErrorContainer">@color/md_theme_light_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/md_theme_light_onErrorContainer</item>
         
-        <!-- Text colors -->
-        <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="android:textColorSecondary">@color/text_secondary</item>
-        <item name="android:textColorHint">@color/text_hint</item>
+        <item name="android:colorBackground">@color/md_theme_light_background</item>
+        <item name="colorOnBackground">@color/md_theme_light_onBackground</item>
+        <item name="colorSurface">@color/md_theme_light_surface</item>
+        <item name="colorOnSurface">@color/md_theme_light_onSurface</item>
+        <item name="colorSurfaceVariant">@color/md_theme_light_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/md_theme_light_onSurfaceVariant</item>
+        
+        <item name="colorOutline">@color/md_theme_light_outline</item>
+        <item name="colorOutlineVariant">@color/md_theme_light_outlineVariant</item>
+        
+        <!-- Status bar -->
+        <item name="android:statusBarColor">@color/md_theme_light_primary</item>
+        <item name="android:navigationBarColor">@color/md_theme_light_surface</item>
         
         <!-- Component styling -->
         <item name="materialButtonStyle">@style/Widget.FinalProjectGroupFA.Button</item>
         <item name="textInputStyle">@style/Widget.FinalProjectGroupFA.TextInputLayout</item>
-        <item name="cardViewStyle">@style/Widget.FinalProjectGroupFA.CardView</item>
-        
-        <!-- Shape theming -->
-        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.FinalProjectGroupFA.SmallComponent</item>
-        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.FinalProjectGroupFA.MediumComponent</item>
-        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.FinalProjectGroupFA.LargeComponent</item>
+        <item name="materialCardViewStyle">@style/Widget.FinalProjectGroupFA.CardView</item>
     </style>
 
     <style name="Theme.FinalProjectGroupFA" parent="Base.Theme.FinalProjectGroupFA" />
@@ -50,52 +56,26 @@
     
     <!-- Text Input Layout Styles -->
     <style name="Widget.FinalProjectGroupFA.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxStrokeColor">@color/blue_200</item>
-        <item name="boxStrokeWidth">1dp</item>
-        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxStrokeColor">?attr/colorOutline</item>
+        <item name="boxStrokeColorStateList">?attr/colorPrimary</item>
+        <item name="hintTextColor">?attr/colorOnSurfaceVariant</item>
         <item name="boxCornerRadiusTopStart">8dp</item>
         <item name="boxCornerRadiusTopEnd">8dp</item>
         <item name="boxCornerRadiusBottomStart">8dp</item>
         <item name="boxCornerRadiusBottomEnd">8dp</item>
-        <item name="hintTextColor">@color/blue_500</item>
-        <item name="android:padding">0dp</item>
-        <item name="android:layout_marginTop">8dp</item>
-        <item name="android:layout_marginBottom">8dp</item>
     </style>
     
     <!-- Card View Styles -->
     <style name="Widget.FinalProjectGroupFA.CardView" parent="Widget.Material3.CardView.Elevated">
-        <item name="cardElevation">2dp</item>
-        <item name="cardBackgroundColor">@color/surface</item>
-        <item name="strokeColor">@color/blue_100</item>
-        <item name="strokeWidth">1dp</item>
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
         <item name="cardCornerRadius">12dp</item>
-        <item name="contentPadding">16dp</item>
-    </style>
-    
-    <!-- Shape Appearances -->
-    <style name="ShapeAppearance.FinalProjectGroupFA.SmallComponent" parent="ShapeAppearance.Material3.SmallComponent">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">4dp</item>
-    </style>
-    
-    <style name="ShapeAppearance.FinalProjectGroupFA.MediumComponent" parent="ShapeAppearance.Material3.MediumComponent">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">8dp</item>
-    </style>
-    
-    <style name="ShapeAppearance.FinalProjectGroupFA.LargeComponent" parent="ShapeAppearance.Material3.LargeComponent">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">12dp</item>
     </style>
     
     <!-- KPI Card Style -->
     <style name="Widget.FinalProjectGroupFA.KPICard" parent="Widget.FinalProjectGroupFA.CardView">
-        <item name="cardElevation">4dp</item>
-        <item name="cardBackgroundColor">@color/blue_50</item>
-        <item name="contentPadding">16dp</item>
+        <item name="cardBackgroundColor">?attr/colorPrimaryContainer</item>
         <item name="android:minHeight">120dp</item>
         <item name="android:foreground">?attr/selectableItemBackground</item>
-        <item name="rippleColor">@color/blue_100</item>
     </style>
 </resources>

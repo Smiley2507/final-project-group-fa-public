@@ -84,7 +84,7 @@ dependencies {
     implementation("com.firebaseui:firebase-ui-database:8.0.2")
 
     // WebRTC for video calls
-//    implementation("org.webrtc:google-webrtc:1.0.32006")
+    implementation("com.mesibo.api:webrtc:1.0.5")
 //     implementation("io.github.webrtc-sdk:android:104.5112.02")
 
     // Socket.IO for signaling (simpler than raw WebSockets)

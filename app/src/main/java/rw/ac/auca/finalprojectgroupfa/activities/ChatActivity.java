@@ -132,7 +132,9 @@ public class ChatActivity extends AppCompatActivity {
         // Temporarily disable the video call button
         if (videoCallButton != null) {
             videoCallButton.setOnClickListener(v -> {
-                Toast.makeText(this, "Video calls are not available yet.", Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(ChatActivity.this, VideoCallActivity.class);
+                intent.putExtra("CONSULTATION_REQUEST", currentConsultation);
+                startActivity(intent);
             });
         }
 

@@ -213,7 +213,30 @@ public class DoctorDashboardActivity extends AppCompatActivity implements Consul
         });
 
         viewReportsButton.setOnClickListener(v -> {
-            Toast.makeText(this, "Reports feature not implemented yet.", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(this, ReportsActivity.class));
+        });
+
+        com.google.android.material.bottomnavigation.BottomNavigationView bottomNavigationView = findViewById(R.id.bottomNavigationView);
+        bottomNavigationView.setOnItemSelectedListener(item -> {
+            int itemId = item.getItemId();
+            if (itemId == R.id.navigation_home) {
+                // Already on Home
+                return true;
+            } else if (itemId == R.id.navigation_patients) {
+                startActivity(new Intent(this, PatientListActivity.class));
+                return true;
+            } else if (itemId == R.id.navigation_consultations) {
+                // Scroll to consultations tab
+                consultationsViewPager.setCurrentItem(0);
+                return true;
+            } else if (itemId == R.id.navigation_reports) {
+                startActivity(new Intent(this, ReportsActivity.class));
+                return true;
+            } else if (itemId == R.id.navigation_profile) {
+                Toast.makeText(this, "Profile feature not implemented yet.", Toast.LENGTH_SHORT).show();
+                return true;
+            }
+            return false;
         });
     }
 

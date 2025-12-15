@@ -64,10 +64,35 @@
     <color name="md_theme_dark_outlineVariant">#43474E</color>
     <color name="md_theme_dark_scrim">#000000</color>
 
-    <!-- Legacy colors for backward compatibility -->
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="green">#4CAF50</color>
-    <color name="orange">#FF9800</color>
+    <!-- Your existing theme colors from Material Theme Builder -->
+    <color name="primary">#FF6200EE</color><color name="primaryVariant">#FF3700B3</color>
+    <color name="secondary">#FF03DAC6</color>
+    <color name="secondaryVariant">#FF018786</color>
+    <color name="background">#FFFFFFFF</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="error">#FFB00020</color>
+    <color name="onPrimary">#FFFFFFFF</color>
+    <color name="onSecondary">#FF000000</color>
+    <color name="onBackground">#FF000000</color>
+    <color name="onSurface">#FF000000</color>
+    <color name="onError">#FFFFFFFF</color>
+
+    <!-- Add these missing colors for older layouts -->
+    <color name="blue_100">#BBDEFB</color>
+    <color name="blue_200">#FF90CAF9</color>
+    <color name="blue_500">#FF2196F3</color>
+    <color name="blue_600">#1E88E5</color>
+    <color name="blue_700">#FF1976D2</color>
+    <color name="blue_800">#1565C0</color>
     <color name="red">#F44336</color>
+    <color name="yellow">#FFEB3B</color>
+    <color name="blue">#2196F3</color>
+    <color name="dark_gray">#757575</color>
+    <color name="green">#FF4CAF50</color>
+    <color name="orange">#FFFF9800</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="gray">#FF888888</color>
+    <color name="text_primary">#DD000000</color>
+    <color name="text_secondary">#8A000000</color>
 </resources>

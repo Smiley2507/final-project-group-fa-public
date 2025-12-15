@@ -97,13 +97,13 @@ public class VitalsHistoryActivity extends AppCompatActivity implements VitalsHi
     }
 
     @Override
-    public void onVitalsClick(ObservationDraft observation) {
+    public void onVitalClick(ObservationDraft observation) {
         // Show vitals details
         showVitalsDetails(observation);
     }
 
-    @Override
-    public void onVitalsLongClick(ObservationDraft observation) {
+    // This method is not part of the interface but can be used for long clicks
+    private void onVitalsLongClick(ObservationDraft observation) {
         // Show context menu for delete option
         showContextMenu(observation);
     }

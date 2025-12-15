@@ -1,66 +1,67 @@
 package rw.ac.auca.finalprojectgroupfa.adapters;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
-import rw.ac.auca.finalprojectgroupfa.R;
-import rw.ac.auca.finalprojectgroupfa.models.ObservationDraft;
+
 import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
 
+import rw.ac.auca.finalprojectgroupfa.R;
+import rw.ac.auca.finalprojectgroupfa.models.ObservationDraft;
+
 public class VitalsHistoryAdapter extends RecyclerView.Adapter<VitalsHistoryAdapter.VitalsViewHolder> {
 
-    // --- FIX: Use only ONE list variable ---
-    private List<ObservationDraft> observations;
-    private final SimpleDateFormat dateFormat;
-    private final OnVitalsClickListener listener;
+    private List<ObservationDraft> vitalsList;
+    private final Context context;
+
+    // 1. Define the listener interface
+    private final OnVitalsClickListener clickListener;
 
     public interface OnVitalsClickListener {
-        void onVitalsClick(ObservationDraft observation);
-        void onVitalsLongClick(ObservationDraft observation);
+        void onVitalClick(ObservationDraft observation);
     }
 
-    public VitalsHistoryAdapter(List<ObservationDraft> observations, OnVitalsClickListener listener) {
-        this.observations = observations;
-        this.listener = listener;
-        this.dateFormat = new SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault());
+    // 2. Add a constructor to accept the listener
+    public VitalsHistoryAdapter(Context context, OnVitalsClickListener listener) {
+        this.context = context;
+        this.clickListener = listener; // Set listener via constructor
     }
 
-    // --- FIX: This is the only setter method you need. Renamed from setObservations to setVitals for consistency. ---
-    public void setVitals(List<ObservationDraft> newVitals) {
-        this.observations = newVitals;
-        notifyDataSetChanged(); // Tell the RecyclerView to refresh itself
+    public void setVitals(List<ObservationDraft> vitals) {
+        this.vitalsList = vitals;
+        notifyDataSetChanged();
     }
 
     @NonNull
     @Override
     public VitalsViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_vitals_history, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_vitals_history, parent, false);
         return new VitalsViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull VitalsViewHolder holder, int position) {
-        ObservationDraft observation = observations.get(position);
-        holder.bind(observation, listener);
+        if (vitalsList != null) {
+            ObservationDraft currentVitals = vitalsList.get(position);
+            holder.bind(currentVitals, clickListener); // Pass the listener to the bind method
+        }
     }
 
     @Override
     public int getItemCount() {
-        return observations != null ? observations.size() : 0;
+        return vitalsList != null ? vitalsList.size() : 0;
     }
 
-    class VitalsViewHolder extends RecyclerView.ViewHolder {
-        // ... all your ViewHolder code is correct and remains unchanged ...
-        private TextView dateText;
-        private TextView vitalsSummaryText;
-        private TextView syncStatusText;
-        private TextView symptomsText;
+    static class VitalsViewHolder extends RecyclerView.ViewHolder {
+        private final TextView dateText, vitalsSummaryText, syncStatusText, symptomsText;
 
         public VitalsViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -70,20 +71,22 @@ public class VitalsHistoryAdapter extends RecyclerView.Adapter<VitalsHistoryAdap
             symptomsText = itemView.findViewById(R.id.symptomsText);
         }
 
-        public void bind(ObservationDraft observation, OnVitalsClickListener listener) {
-            // Your bind logic is correct.
-            dateText.setText(dateFormat.format(observation.getRecordedAt()));
+        public void bind(final ObservationDraft vitals, final OnVitalsClickListener listener) {
+            // Your existing bind logic
+            SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy - hh:mm a", Locale.getDefault());
+            if (vitals.getRecordedAt() != null) {
+                dateText.setText(sdf.format(vitals.getRecordedAt()));
+            }
 
             String summary = String.format(Locale.getDefault(),
-                    "Temp: %.1f°C | BP: %d/%d | HR: %d bpm | RR: %d",
-                    observation.getTemperature(),
-                    observation.getSystolicBP(),
-                    observation.getDiastolicBP(),
-                    observation.getHeartRate(),
-                    observation.getRespiratoryRate());
+                    "Temp: %.1f°C | BP: %d/%d | HR: %d bpm",
+                    vitals.getTemperature(),
+                    vitals.getSystolicBP(),
+                    vitals.getDiastolicBP(),
+                    vitals.getHeartRate());
             vitalsSummaryText.setText(summary);
 
-            if (observation.isSynced()) {
+            if (vitals.isSynced()) {
                 syncStatusText.setText("Synced");
                 syncStatusText.setBackgroundColor(itemView.getContext().getColor(R.color.green));
             } else {
@@ -91,20 +94,19 @@ public class VitalsHistoryAdapter extends RecyclerView.Adapter<VitalsHistoryAdap
                 syncStatusText.setBackgroundColor(itemView.getContext().getColor(R.color.orange));
             }
 
-            if (observation.getSymptoms() != null && !observation.getSymptoms().isEmpty()) {
-                symptomsText.setText("Symptoms: " + observation.getSymptoms());
+            if (vitals.getSymptoms() != null && !vitals.getSymptoms().isEmpty()) {
+                symptomsText.setText("Symptoms: " + vitals.getSymptoms());
                 symptomsText.setVisibility(View.VISIBLE);
             } else {
                 symptomsText.setVisibility(View.GONE);
             }
 
-            itemView.setOnClickListener(v -> {
-                if (listener != null) listener.onVitalsClick(observation);
-            });
 
-            itemView.setOnLongClickListener(v -> {
-                if (listener != null) listener.onVitalsLongClick(observation);
-                return true;
+            // 3. Set the click listener on the entire item view
+            itemView.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onVitalClick(vitals);
+                }
             });
         }
     }

@@ -14,6 +14,10 @@ public class Patient implements Serializable {
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "id")
     public int id;
+
+    // Ownership: patient records are scoped to the creating Firebase user.
+    public String createdByUserId;
+
     public String localUUID; // For offline generation
     public String name;
     public int age;
@@ -36,6 +40,9 @@ public class Patient implements Serializable {
     public void setId(int id) {
         this.id = id;
     }
+
+    public String getCreatedByUserId() { return createdByUserId; }
+    public void setCreatedByUserId(String createdByUserId) { this.createdByUserId = createdByUserId; }
 
     public String getLocalUUID() { return localUUID; }
     public void setLocalUUID(String localUUID) { this.localUUID = localUUID; }

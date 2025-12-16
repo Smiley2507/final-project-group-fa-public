@@ -1,23 +1,31 @@
 package rw.ac.auca.finalprojectgroupfa.repositories;
 
 import android.app.Application;
+
 import androidx.lifecycle.LiveData;
-import rw.ac.auca.finalprojectgroupfa.database.AppDatabase;
-import rw.ac.auca.finalprojectgroupfa.database.PatientDao;
-import rw.ac.auca.finalprojectgroupfa.models.Patient;
+
+import com.google.firebase.auth.FirebaseAuth;
+
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
+import rw.ac.auca.finalprojectgroupfa.database.AppDatabase;
+import rw.ac.auca.finalprojectgroupfa.database.PatientDao;
+import rw.ac.auca.finalprojectgroupfa.models.Patient;
 
 public class PatientRepository {
     private PatientDao patientDao;
     private LiveData<List<Patient>> allPatients;
     private ExecutorService executor;
 
+    private final String currentUserId;
+
     public PatientRepository(Application application) {
         AppDatabase database = AppDatabase.getDatabase(application);
         patientDao = database.patientDao();
-        allPatients = patientDao.getAllPatients();
+        currentUserId = FirebaseAuth.getInstance().getUid() != null ? FirebaseAuth.getInstance().getUid() : "";
+        allPatients = patientDao.getPatientsForUser(currentUserId);
         executor = Executors.newSingleThreadExecutor();
     }
 
@@ -44,7 +52,7 @@ public class PatientRepository {
     }
 
     public LiveData<List<Patient>> searchPatients(String query) {
-        return patientDao.searchPatients(query);
+        return patientDao.searchPatientsForUser(currentUserId, query);
     }
 
     public Patient getPatientById(String uuid) {

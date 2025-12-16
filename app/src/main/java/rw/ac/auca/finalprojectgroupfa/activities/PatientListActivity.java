@@ -38,7 +38,10 @@ public class PatientListActivity extends AppCompatActivity implements PatientAda
         setContentView(R.layout.activity_patient_list);
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        getSupportActionBar().setTitle("Manage Patients");
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("Manage Patients");
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         initializeViews();
         setupViewModel();
@@ -51,7 +54,8 @@ public class PatientListActivity extends AppCompatActivity implements PatientAda
         emptyStateText = findViewById(R.id.emptyStateText);
         loadingProgress = findViewById(R.id.loadingProgress);
 
-        com.google.android.material.floatingactionbutton.FloatingActionButton addPatientFab = findViewById(R.id.addPatientFab);
+        com.google.android.material.floatingactionbutton.FloatingActionButton addPatientFab = findViewById(
+                R.id.addPatientFab);
         addPatientFab.setOnClickListener(v -> {
             Intent intent = new Intent(PatientListActivity.this, AddPatientActivity.class);
             startActivity(intent);
@@ -76,14 +80,18 @@ public class PatientListActivity extends AppCompatActivity implements PatientAda
         patientViewModel = new ViewModelProvider(this).get(PatientViewModel.class);
 
         // Observe all patients
-        patientViewModel.getAllPatients().observe(this, patients -> {
+        // Observe filtered patients
+        patientViewModel.getFilteredPatients().observe(this, patients -> {
             if (patients != null && !patients.isEmpty()) {
                 patientAdapter.setPatients(patients);
                 emptyStateText.setVisibility(View.GONE);
                 patientsRecyclerView.setVisibility(View.VISIBLE);
             } else {
+                // Only show empty state if we really have no patients matching
+                patientAdapter.setPatients(new java.util.ArrayList<>());
                 emptyStateText.setVisibility(View.VISIBLE);
-                patientsRecyclerView.setVisibility(View.GONE);
+                // Don't hide recycler view completely, just show empty
+                // patientsRecyclerView.setVisibility(View.GONE);
             }
         });
 
@@ -108,40 +116,11 @@ public class PatientListActivity extends AppCompatActivity implements PatientAda
     }
 
     @Override
-    public void onAddVitalsClick(Patient patient) {
-        // Navigate to vitals activity
-        Intent intent = new Intent(this, VitalsActivity.class);
-        intent.putExtra("PATIENT", patient);
-        startActivity(intent);
-    }
-
-    @Override
-    public void onRequestConsultationClick(Patient patient) {
-        Intent intent = new Intent(this, ConsultationRequestActivity.class);
-        intent.putExtra("PATIENT", patient);
-        startActivity(intent);
-    }
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.dashboard_menu, menu);
-        return true;
-    }
-
-    @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
-        if (item.getItemId() == R.id.action_logout) {
-            logoutUser();
+        if (item.getItemId() == android.R.id.home) {
+            onBackPressed();
             return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    private void logoutUser() {
-        FirebaseAuth.getInstance().signOut();
-        Intent intent = new Intent(this, LoginActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        finish();
     }
 }

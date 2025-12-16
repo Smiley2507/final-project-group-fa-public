@@ -17,8 +17,8 @@ public interface PatientDao {
     @Delete
     void delete(Patient patient);
 
-    @Query("SELECT * FROM patients ORDER BY createdAt DESC")
-    LiveData<List<Patient>> getAllPatients();
+    @Query("SELECT * FROM patients WHERE createdByUserId = :userId ORDER BY createdAt DESC")
+    LiveData<List<Patient>> getPatientsForUser(String userId);
 
 
     @Query("SELECT * FROM patients WHERE localUUID = :localUUID")
@@ -27,13 +27,13 @@ public interface PatientDao {
     @Query("SELECT * FROM patients WHERE fhirPatientId = :fhirPatientId LIMIT 1")
     Patient getPatientByFhirId(String fhirPatientId);
 
-    @Query("SELECT * FROM patients WHERE name LIKE '%' || :query || '%' OR village LIKE '%' || :query || '%'")
-    LiveData<List<Patient>> searchPatients(String query);
+    @Query("SELECT * FROM patients WHERE createdByUserId = :userId AND (name LIKE '%' || :query || '%' OR village LIKE '%' || :query || '%')")
+    LiveData<List<Patient>> searchPatientsForUser(String userId, String query);
 
     @Query("SELECT * FROM patients WHERE synced = 0")
     List<Patient> getUnsyncedPatients();
     
-    // Get total count of patients
-    @Query("SELECT COUNT(*) FROM patients")
-    int getPatientCount();
+    // Get total count of patients for a specific user
+    @Query("SELECT COUNT(*) FROM patients WHERE createdByUserId = :userId")
+    int getPatientCountForUser(String userId);
 }

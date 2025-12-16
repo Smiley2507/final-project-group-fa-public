@@ -20,8 +20,6 @@ public class PatientAdapter extends RecyclerView.Adapter<PatientAdapter.PatientV
 
     public interface OnPatientClickListener {
         void onPatientClick(Patient patient);
-        void onAddVitalsClick(Patient patient);
-        void onRequestConsultationClick(Patient patient);
     }
 
     public PatientAdapter(List<Patient> patients, OnPatientClickListener listener) {
@@ -57,16 +55,12 @@ public class PatientAdapter extends RecyclerView.Adapter<PatientAdapter.PatientV
         private TextView patientName;
         private TextView patientDetails;
         private TextView syncStatus;
-        private Button addVitalsButton;
-        private Button requestConsultButton;
 
         public PatientViewHolder(@NonNull View itemView) {
             super(itemView);
             patientName = itemView.findViewById(R.id.patientName);
             patientDetails = itemView.findViewById(R.id.patientDetails);
             syncStatus = itemView.findViewById(R.id.syncStatus);
-            addVitalsButton = itemView.findViewById(R.id.addVitalsButton);
-            requestConsultButton = itemView.findViewById(R.id.requestConsultButton);
         }
 
         public void bind(Patient patient, OnPatientClickListener listener) {
@@ -87,18 +81,6 @@ public class PatientAdapter extends RecyclerView.Adapter<PatientAdapter.PatientV
             itemView.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onPatientClick(patient);
-                }
-            });
-
-            addVitalsButton.setOnClickListener(v -> {
-                if (listener != null) {
-                    listener.onAddVitalsClick(patient);
-                }
-            });
-
-            requestConsultButton.setOnClickListener(v -> {
-                if (listener != null) {
-                    listener.onRequestConsultationClick(patient);
                 }
             });
         }

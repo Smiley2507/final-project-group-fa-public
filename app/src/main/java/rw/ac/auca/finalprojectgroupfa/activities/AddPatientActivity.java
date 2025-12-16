@@ -1,7 +1,7 @@
 package rw.ac.auca.finalprojectgroupfa.activities;
 
 import android.os.Bundle;
-import android.view.View; // FIX: Use the correct View import
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
@@ -10,17 +10,19 @@ import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.work.Constraints;
 import androidx.work.NetworkType;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.gson.Gson;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import rw.ac.auca.finalprojectgroupfa.R;
 import rw.ac.auca.finalprojectgroupfa.database.AppDatabase;
@@ -36,17 +38,39 @@ public class AddPatientActivity extends AppCompatActivity {
     private PatientViewModel patientViewModel;
     private EditText nameEditText, ageEditText, villageEditText, contactEditText;
     private RadioGroup genderRadioGroup;
+    private RadioButton maleRadio, femaleRadio, otherRadio;
     private Button saveButton;
     private ProgressBar loadingProgress;
     private Gson gson = new Gson();
+
+    private Patient editingPatient;
+    private boolean isEditMode = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_patient);
 
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
         initializeViews();
         setupViewModel();
+
+        if (getIntent().hasExtra("PATIENT")) {
+            editingPatient = (Patient) getIntent().getSerializableExtra("PATIENT");
+            if (editingPatient != null) {
+                isEditMode = true;
+                setupEditMode();
+            }
+        }
+
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(isEditMode ? "Edit Patient" : "Add New Patient");
+        }
     }
 
     private void initializeViews() {
@@ -55,30 +79,46 @@ public class AddPatientActivity extends AppCompatActivity {
         villageEditText = findViewById(R.id.villageEditText);
         contactEditText = findViewById(R.id.contactEditText);
         genderRadioGroup = findViewById(R.id.genderRadioGroup);
+        maleRadio = findViewById(R.id.maleRadio);
+        femaleRadio = findViewById(R.id.femaleRadio);
+        otherRadio = findViewById(R.id.otherRadio);
         saveButton = findViewById(R.id.savePatientButton);
         loadingProgress = findViewById(R.id.loadingProgress);
 
         saveButton.setOnClickListener(v -> savePatient());
     }
 
+    private void setupEditMode() {
+        nameEditText.setText(editingPatient.getName());
+        ageEditText.setText(String.valueOf(editingPatient.getAge()));
+        villageEditText.setText(editingPatient.getVillage());
+        contactEditText.setText(editingPatient.getContactNumber());
+        saveButton.setText("Update Patient");
+
+        String gender = editingPatient.getGender();
+        if ("Male".equalsIgnoreCase(gender)) {
+            maleRadio.setChecked(true);
+        } else if ("Female".equalsIgnoreCase(gender)) {
+            femaleRadio.setChecked(true);
+        } else {
+            otherRadio.setChecked(true);
+        }
+    }
+
     private void setupViewModel() {
         patientViewModel = new ViewModelProvider(this).get(PatientViewModel.class);
 
         patientViewModel.getIsLoading().observe(this, isLoading -> {
-            // FIX: Use the correct android.view.View class
             loadingProgress.setVisibility(isLoading ? View.VISIBLE : View.GONE);
             saveButton.setEnabled(!isLoading);
         });
 
+        // Note: We are using custom saving logic below to ensure SyncItems are created,
+        // so we might not use the ViewModel's operationStatus for the save action
+        // itself,
+        // but we keep it observing just in case.
         patientViewModel.getOperationStatus().observe(this, status -> {
-            if (status != null && status.contains("successfully")) {
-                Toast.makeText(this, "Patient saved locally. Queued for sync.", Toast.LENGTH_LONG).show();
-                triggerSync();
-                finish();
-            } else if (status != null) {
-                Toast.makeText(this, "Error: " + status, Toast.LENGTH_SHORT).show();
-            }
-            patientViewModel.clearStatus();
+            // Optional: Handle ViewModel status if we switch to using it
         });
     }
 
@@ -92,7 +132,13 @@ public class AddPatientActivity extends AppCompatActivity {
             Toast.makeText(this, "Name and Age are required", Toast.LENGTH_SHORT).show();
             return;
         }
-        int age = Integer.parseInt(ageStr);
+        int age;
+        try {
+            age = Integer.parseInt(ageStr);
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "Invalid age", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         int selectedId = genderRadioGroup.getCheckedRadioButtonId();
         if (selectedId == -1) {
@@ -102,68 +148,112 @@ public class AddPatientActivity extends AppCompatActivity {
         RadioButton selectedRadioButton = findViewById(selectedId);
         String gender = selectedRadioButton.getText().toString();
 
-        // --- THIS IS THE FINAL, SIMPLIFIED FIX ---
+        loadingProgress.setVisibility(View.VISIBLE);
+        saveButton.setEnabled(false);
 
-        // 1. Create the Patient object on the main thread. This is fast.
-        Patient localPatient = new Patient();
-        localPatient.setName(name);
-        localPatient.setAge(age);
-        localPatient.setGender(gender);
-        localPatient.setVillage(village);
-        localPatient.setContactNumber(contact);
+        // Prepare the object
+        final Patient patientToSave;
+        if (isEditMode) {
+            patientToSave = editingPatient;
+            // Keep existing ID and UUID
+            patientToSave.setSynced(false); // Mark as unsynced so it uploads again
+        } else {
+            patientToSave = new Patient();
+            String userId = FirebaseAuth.getInstance().getUid();
+            if (userId != null) {
+                patientToSave.setCreatedByUserId(userId);
+            }
+        }
 
-        // 2. Do ALL database work on a background thread.
+        patientToSave.setName(name);
+        patientToSave.setAge(age);
+        patientToSave.setGender(gender);
+        patientToSave.setVillage(village);
+        patientToSave.setContactNumber(contact);
+
+        // database operations on background thread
         AppDatabase.databaseWriteExecutor.execute(() -> {
-            // This code now runs completely in the background.
-
-            // a. Insert the patient into the database.
             PatientDao patientDao = AppDatabase.getDatabase(getApplicationContext()).patientDao();
-            patientDao.insert(localPatient);
+            if (isEditMode) {
+                patientDao.update(patientToSave);
+            } else {
+                patientDao.insert(patientToSave);
+            }
 
-            // b. Create the corresponding FHIR object and SyncItem.
-            createSyncItemForPatient(localPatient);
+            // Create SyncItem for both Insert and Update to ensure server gets the changes
+            createSyncItemForPatient(patientToSave);
 
-            // c. After all background work is done, update the UI from the main thread.
+            // Best-effort Firestore index update
+            writePatientIndexToFirestore(patientToSave);
+
             runOnUiThread(() -> {
-                Toast.makeText(this, "Patient saved locally. Queued for sync.", Toast.LENGTH_LONG).show();
-                triggerSync(); // Trigger the background sync.
-                finish();      // Close the activity.
+                loadingProgress.setVisibility(View.GONE);
+                saveButton.setEnabled(true);
+                String msg = isEditMode ? "Patient updated." : "Patient saved locally.";
+                Toast.makeText(this, msg + " Queued for sync.", Toast.LENGTH_LONG).show();
+                triggerSync();
+                finish();
             });
         });
-        // --- END OF FIX ---
     }
 
+    private void writePatientIndexToFirestore(Patient patient) {
+        try {
+            if (patient == null)
+                return;
+            String userId = patient.getCreatedByUserId();
+            if (userId == null || userId.isEmpty())
+                return;
+            if (patient.getLocalUUID() == null || patient.getLocalUUID().isEmpty())
+                return;
 
+            // Store a minimal patient record for cross-device discovery.
+            java.util.Map<String, Object> data = new java.util.HashMap<>();
+            data.put("localUUID", patient.getLocalUUID());
+            data.put("createdByUserId", userId);
+            data.put("name", patient.getName());
+            data.put("age", patient.getAge());
+            data.put("gender", patient.getGender());
+            data.put("village", patient.getVillage());
+            data.put("contactNumber", patient.getContactNumber());
+            data.put("createdAt", patient.getCreatedAt());
+            data.put("synced", patient.isSynced());
+            data.put("fhirPatientId", patient.getFhirPatientId());
+
+            FirebaseFirestore.getInstance()
+                    .collection("users")
+                    .document(userId)
+                    .collection("patients")
+                    .document(patient.getLocalUUID())
+                    .set(data);
+        } catch (Exception ignored) {
+        }
+    }
 
     private void createSyncItemForPatient(Patient localPatient) {
-        // 1. Create the FHIR-compliant patient object.
         FhirPatient fhirPatient = new FhirPatient();
-
-        // 2. Create and populate the HumanName object.
         FhirPatient.HumanName humanName = new FhirPatient.HumanName();
-        humanName.given.add(localPatient.getName()); // Add the name to the 'given' list.
+        humanName.given.add(localPatient.getName());
 
-        // 3. Create a list, add the name object to it, and set it on the patient.
         List<FhirPatient.HumanName> nameList = new ArrayList<>();
         nameList.add(humanName);
-        fhirPatient.setName(nameList); // THIS WILL NOW WORK
+        fhirPatient.setName(nameList);
+        fhirPatient.setGender(localPatient.getGender().toLowerCase());
 
-        // 4. Set the gender.
-        fhirPatient.setGender(localPatient.getGender().toLowerCase()); // THIS WILL NOW WORK
+        // If we have a remote ID, set it so the server knows which to update
+        if (localPatient.getFhirPatientId() != null) {
+            fhirPatient.setId(localPatient.getFhirPatientId());
+        }
 
-        // 5. Create the SyncItem with the correctly built fhirPatient object.
         SyncItem syncItem = new SyncItem();
         syncItem.setResourceType("Patient");
         syncItem.setLocalId(localPatient.getLocalUUID());
         syncItem.setJsonData(gson.toJson(fhirPatient));
 
-        // 6. Save the SyncItem to the database.
-        AppDatabase.databaseWriteExecutor.execute(() -> {
-            SyncItemDao dao = AppDatabase.getDatabase(getApplicationContext()).syncItemDao();
-            dao.insert(syncItem);
-        });
+        // Insert SyncItem
+        SyncItemDao dao = AppDatabase.getDatabase(getApplicationContext()).syncItemDao();
+        dao.insert(syncItem);
     }
-
 
     private void triggerSync() {
         Constraints constraints = new Constraints.Builder()
@@ -175,5 +265,11 @@ public class AddPatientActivity extends AppCompatActivity {
                 .build();
 
         WorkManager.getInstance(this).enqueue(syncWorkRequest);
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        onBackPressed();
+        return true;
     }
 }

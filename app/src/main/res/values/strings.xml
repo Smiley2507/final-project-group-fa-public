@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">TeleHealth</string>
+    <string name="app_name">HealthConnect</string>
     <string name="title_activity_main">MainActivity</string>
     <!-- ... other strings ... -->
     

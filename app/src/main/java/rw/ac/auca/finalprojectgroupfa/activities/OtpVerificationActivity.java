@@ -15,6 +15,12 @@ import com.google.firebase.auth.PhoneAuthProvider;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.analytics.FirebaseAnalytics;
 
+import androidx.work.Data;
+import androidx.work.OneTimeWorkRequest;
+import androidx.work.WorkManager;
+
+import rw.ac.auca.finalprojectgroupfa.workers.PatientOwnershipSyncWorker;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -100,12 +106,26 @@ public class OtpVerificationActivity extends AppCompatActivity {
                     if (documentSnapshot.exists()) {
                         // User profile EXISTS. Log them in.
                         String role = documentSnapshot.getString("role");
+                        String status = documentSnapshot.getString("status");
+                        if (status == null) status = "pending";
+
+                        if (!"approved".equalsIgnoreCase(status)) {
+                            // Don't sign out; route to a waiting screen.
+                            navigateTo(PendingApprovalActivity.class);
+                            return;
+                        }
+
                         Bundle bundle = new Bundle();
                         bundle.putString(FirebaseAnalytics.Param.METHOD, "phone_otp");
                         bundle.putString("user_role", role); // Custom parameter
                         mFirebaseAnalytics.logEvent(FirebaseAnalytics.Event.LOGIN, bundle);
+
+                        enqueuePatientOwnershipSync(userId);
+
                         if ("doctor".equals(role)) {
                             navigateTo(DoctorDashboardActivity.class);
+                        } else if ("admin".equals(role)) {
+                            navigateTo(AdminPanelActivity.class);
                         } else {
                             navigateTo(ChwDashboardActivity.class);
                         }
@@ -125,11 +145,33 @@ public class OtpVerificationActivity extends AppCompatActivity {
 
 
 
+    private void enqueuePatientOwnershipSync(String userId) {
+        try {
+            if (userId == null || userId.isEmpty()) return;
+
+            Data input = new Data.Builder()
+                    .putString(PatientOwnershipSyncWorker.KEY_USER_ID, userId)
+                    .build();
+
+            OneTimeWorkRequest work = new OneTimeWorkRequest.Builder(PatientOwnershipSyncWorker.class)
+                    .setInputData(input)
+                    .build();
+
+            WorkManager.getInstance(getApplicationContext())
+                    .enqueueUniqueWork("patient_ownership_sync_" + userId, androidx.work.ExistingWorkPolicy.KEEP, work);
+        } catch (Exception ignored) {
+        }
+    }
+
     private void navigateTo(Class<?> activityClass) {
         Intent intent = new Intent(OtpVerificationActivity.this, activityClass);
         // Don't clear the task when going to CreateProfileActivity, so the user can't go "back" to the OTP screen.
         // But DO clear it when going to a dashboard.
-        if (activityClass == DoctorDashboardActivity.class || activityClass == ChwDashboardActivity.class || activityClass == LoginActivity.class) {
+        if (activityClass == DoctorDashboardActivity.class
+                || activityClass == ChwDashboardActivity.class
+                || activityClass == AdminPanelActivity.class
+                || activityClass == PendingApprovalActivity.class
+                || activityClass == LoginActivity.class) {
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         }
         startActivity(intent);

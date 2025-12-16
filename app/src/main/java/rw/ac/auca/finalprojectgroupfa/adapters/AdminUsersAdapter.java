@@ -21,6 +21,9 @@ public class AdminUsersAdapter extends RecyclerView.Adapter<AdminUsersAdapter.Us
     public interface OnUserActionListener {
         void onApproveUser(AdminUser user);
         void onRejectUser(AdminUser user);
+        void onDisableUser(AdminUser user);
+        void onActivateUser(AdminUser user);
+        void onRemoveUser(AdminUser user);
         void onViewUserDetails(AdminUser user);
     }
 
@@ -77,11 +80,16 @@ public class AdminUsersAdapter extends RecyclerView.Adapter<AdminUsersAdapter.Us
         public void bind(AdminUser user, OnUserActionListener listener) {
             userName.setText(user.getName());
             userDetails.setText(user.getEmail());
-            userRole.setText(user.getRole().toUpperCase());
-            requestDate.setText(dateFormat.format(user.getCreatedAt()));
+            userRole.setText(user.getRole() != null ? user.getRole().toUpperCase() : "USER");
+            if (user.getCreatedAt() != null) {
+                requestDate.setText(dateFormat.format(user.getCreatedAt()));
+            } else {
+                requestDate.setText("-");
+            }
 
             // Set role-specific background color
-            switch (user.getRole().toLowerCase()) {
+            String role = user.getRole() != null ? user.getRole().toLowerCase() : "";
+            switch (role) {
                 case "doctor":
                     userRole.setBackgroundColor(itemView.getContext().getColor(R.color.blue));
                     break;
@@ -95,14 +103,70 @@ public class AdminUsersAdapter extends RecyclerView.Adapter<AdminUsersAdapter.Us
                     userRole.setBackgroundColor(itemView.getContext().getColor(R.color.gray));
             }
 
-            // Button listeners
-            approveButton.setOnClickListener(v -> {
-                if (listener != null) listener.onApproveUser(user);
-            });
+            // Configure actions based on user status
+            String status = user.getStatus() != null ? user.getStatus().toLowerCase() : "pending";
 
-            rejectButton.setOnClickListener(v -> {
-                if (listener != null) listener.onRejectUser(user);
-            });
+            // Default visibility
+            approveButton.setVisibility(View.VISIBLE);
+            rejectButton.setVisibility(View.VISIBLE);
+
+            if ("pending".equals(status)) {
+                approveButton.setText("Approve");
+                approveButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                        itemView.getContext().getColor(R.color.green)
+                ));
+                rejectButton.setText("Reject");
+                rejectButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                        itemView.getContext().getColor(R.color.red)
+                ));
+
+                approveButton.setOnClickListener(v -> {
+                    if (listener != null) listener.onApproveUser(user);
+                });
+                rejectButton.setOnClickListener(v -> {
+                    if (listener != null) listener.onRejectUser(user);
+                });
+            } else if ("approved".equals(status)) {
+                approveButton.setText("Disable");
+                approveButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                        itemView.getContext().getColor(R.color.orange)
+                ));
+                rejectButton.setText("Remove");
+                rejectButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                        itemView.getContext().getColor(R.color.red)
+                ));
+
+                approveButton.setOnClickListener(v -> {
+                    if (listener != null) listener.onDisableUser(user);
+                });
+                rejectButton.setOnClickListener(v -> {
+                    if (listener != null) listener.onRemoveUser(user);
+                });
+            } else if ("disabled".equals(status) || "rejected".equals(status)) {
+                approveButton.setText("Activate");
+                approveButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                        itemView.getContext().getColor(R.color.green)
+                ));
+                rejectButton.setText("Remove");
+                rejectButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                        itemView.getContext().getColor(R.color.red)
+                ));
+
+                approveButton.setOnClickListener(v -> {
+                    if (listener != null) listener.onActivateUser(user);
+                });
+                rejectButton.setOnClickListener(v -> {
+                    if (listener != null) listener.onRemoveUser(user);
+                });
+            } else if ("deleted".equals(status)) {
+                // Deleted users are informational only.
+                approveButton.setVisibility(View.GONE);
+                rejectButton.setVisibility(View.GONE);
+            } else {
+                // Unknown status: default to Details-only
+                approveButton.setVisibility(View.GONE);
+                rejectButton.setVisibility(View.GONE);
+            }
 
             detailsButton.setOnClickListener(v -> {
                 if (listener != null) listener.onViewUserDetails(user);

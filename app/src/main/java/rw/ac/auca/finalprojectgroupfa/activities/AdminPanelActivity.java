@@ -1,28 +1,42 @@
 package rw.ac.auca.finalprojectgroupfa.activities;
 
 import android.os.Bundle;
+import android.content.Intent;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.*;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
 import rw.ac.auca.finalprojectgroupfa.R;
 import rw.ac.auca.finalprojectgroupfa.adapters.AdminUsersAdapter;
 import rw.ac.auca.finalprojectgroupfa.models.AdminUser;
 import rw.ac.auca.finalprojectgroupfa.viewmodels.AdminViewModel;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public class AdminPanelActivity extends AppCompatActivity implements AdminUsersAdapter.OnUserActionListener {
     private AdminViewModel adminViewModel;
     private AdminUsersAdapter pendingUsersAdapter;
+    private AdminUsersAdapter allUsersAdapter;
 
     // Layout references
     private LinearLayout userManagementLayout, analyticsLayout, systemLogsLayout;
     private RecyclerView pendingUsersRecyclerView;
+    private RecyclerView allUsersRecyclerView;
     private TextView emptyPendingText;
+    private TextView emptyAllUsersText;
     private ProgressBar loadingProgress;
     private Button forceSyncButton;
 
@@ -30,6 +44,13 @@ public class AdminPanelActivity extends AppCompatActivity implements AdminUsersA
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_panel);
+
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("Admin Panel");
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         initializeViews();
         setupViewModel();
@@ -45,7 +66,9 @@ public class AdminPanelActivity extends AppCompatActivity implements AdminUsersA
 
         // Initialize user management views
         pendingUsersRecyclerView = findViewById(R.id.pendingUsersRecyclerView);
+        allUsersRecyclerView = findViewById(R.id.allUsersRecyclerView);
         emptyPendingText = findViewById(R.id.emptyPendingText);
+        emptyAllUsersText = findViewById(R.id.emptyAllUsersText);
         loadingProgress = findViewById(R.id.loadingProgress);
 
         // Initialize analytics views
@@ -82,6 +105,28 @@ public class AdminPanelActivity extends AppCompatActivity implements AdminUsersA
             }
         });
 
+        // Observe all users (exclude pending and deleted in the "All Users" section to avoid duplication)
+        adminViewModel.getAllUsers().observe(this, users -> {
+            List<AdminUser> filtered = new ArrayList<>();
+            if (users != null) {
+                for (AdminUser u : users) {
+                    String status = u.getStatus() != null ? u.getStatus().toLowerCase() : "pending";
+                    if ("pending".equals(status)) continue;
+                    if ("deleted".equals(status)) continue;
+                    filtered.add(u);
+                }
+            }
+
+            if (!filtered.isEmpty()) {
+                allUsersAdapter.setUsers(filtered);
+                emptyAllUsersText.setVisibility(View.GONE);
+                allUsersRecyclerView.setVisibility(View.VISIBLE);
+            } else {
+                emptyAllUsersText.setVisibility(View.VISIBLE);
+                allUsersRecyclerView.setVisibility(View.GONE);
+            }
+        });
+
         // Observe loading state
         adminViewModel.getIsLoading().observe(this, isLoading -> {
             loadingProgress.setVisibility(isLoading ? View.VISIBLE : View.GONE);
@@ -100,6 +145,10 @@ public class AdminPanelActivity extends AppCompatActivity implements AdminUsersA
         pendingUsersAdapter = new AdminUsersAdapter(null, this);
         pendingUsersRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         pendingUsersRecyclerView.setAdapter(pendingUsersAdapter);
+
+        allUsersAdapter = new AdminUsersAdapter(null, this);
+        allUsersRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        allUsersRecyclerView.setAdapter(allUsersAdapter);
     }
 
     private void showUserManagement() {
@@ -133,13 +182,21 @@ public class AdminPanelActivity extends AppCompatActivity implements AdminUsersA
         Button analyticsTab = findViewById(R.id.analyticsTab);
         Button systemLogsTab = findViewById(R.id.systemLogsTab);
 
+        int defaultText = getColor(R.color.text_primary);
+        int selectedText = getColor(android.R.color.white);
+
         userManagementTab.setBackgroundColor(getColor(android.R.color.transparent));
         analyticsTab.setBackgroundColor(getColor(android.R.color.transparent));
         systemLogsTab.setBackgroundColor(getColor(android.R.color.transparent));
 
-        // Highlight selected tab
+        userManagementTab.setTextColor(defaultText);
+        analyticsTab.setTextColor(defaultText);
+        systemLogsTab.setTextColor(defaultText);
+
+        // Highlight selected tab (blue background + white text)
         Button selectedTab = findViewById(selectedTabId);
         selectedTab.setBackgroundColor(getColor(R.color.blue));
+        selectedTab.setTextColor(selectedText);
     }
 
     private void displayAnalytics() {
@@ -166,8 +223,7 @@ public class AdminPanelActivity extends AppCompatActivity implements AdminUsersA
 
     @Override
     public void onApproveUser(AdminUser user) {
-        String currentAdmin = "admin_001"; // In production, get from authentication
-        adminViewModel.approveUser(user.getUserId(), currentAdmin);
+        adminViewModel.approveUser(user.getUserId(), getCurrentAdminId());
     }
 
     @Override
@@ -176,8 +232,38 @@ public class AdminPanelActivity extends AppCompatActivity implements AdminUsersA
     }
 
     @Override
+    public void onDisableUser(AdminUser user) {
+        new AlertDialog.Builder(this)
+                .setTitle("Disable User")
+                .setMessage("Disable this user? They will not be able to log in.")
+                .setPositiveButton("Disable", (d, w) -> adminViewModel.disableUser(user.getUserId(), getCurrentAdminId()))
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    @Override
+    public void onActivateUser(AdminUser user) {
+        adminViewModel.activateUser(user.getUserId(), getCurrentAdminId());
+    }
+
+    @Override
+    public void onRemoveUser(AdminUser user) {
+        new AlertDialog.Builder(this)
+                .setTitle("Remove User")
+                .setMessage("Remove this user from the app? (status will be set to deleted)")
+                .setPositiveButton("Remove", (d, w) -> adminViewModel.removeUser(user.getUserId(), getCurrentAdminId()))
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    @Override
     public void onViewUserDetails(AdminUser user) {
         showUserDetails(user);
+    }
+
+    private String getCurrentAdminId() {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        return user != null ? user.getUid() : "admin";
     }
 
     private void showRejectReasonDialog(AdminUser user) {
@@ -194,12 +280,40 @@ public class AdminPanelActivity extends AppCompatActivity implements AdminUsersA
             if (reason.isEmpty()) {
                 reason = "No reason provided";
             }
-            String currentAdmin = "admin_001";
-            adminViewModel.rejectUser(user.getUserId(), currentAdmin, reason);
+            adminViewModel.rejectUser(user.getUserId(), getCurrentAdminId(), reason);
         });
 
         builder.setNegativeButton("Cancel", null);
         builder.show();
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.dashboard_menu, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            onBackPressed();
+            return true;
+        }
+        if (item.getItemId() == R.id.action_logout) {
+            FirebaseAuth.getInstance().signOut();
+            Intent intent = new Intent(this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        onBackPressed();
+        return true;
     }
 
     private void showUserDetails(AdminUser user) {

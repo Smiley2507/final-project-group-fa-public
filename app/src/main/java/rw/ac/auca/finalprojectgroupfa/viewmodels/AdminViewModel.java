@@ -129,6 +129,51 @@ public class AdminViewModel extends AndroidViewModel {
                 });
     }
 
+    public void disableUser(String userId, String updatedBy) {
+        isLoading.setValue(true);
+
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("status", "disabled");
+        updates.put("disabledAt", new Date());
+        updates.put("disabledBy", updatedBy);
+
+        firestore.collection("users").document(userId)
+                .update(updates)
+                .addOnSuccessListener(aVoid -> {
+                    operationStatus.setValue("User disabled");
+                    isLoading.setValue(false);
+                })
+                .addOnFailureListener(e -> {
+                    operationStatus.setValue("Error disabling user: " + e.getMessage());
+                    isLoading.setValue(false);
+                });
+    }
+
+    public void activateUser(String userId, String updatedBy) {
+        // Reactivate by setting approved.
+        approveUser(userId, updatedBy);
+    }
+
+    public void removeUser(String userId, String updatedBy) {
+        isLoading.setValue(true);
+
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("status", "deleted");
+        updates.put("deletedAt", new Date());
+        updates.put("deletedBy", updatedBy);
+
+        firestore.collection("users").document(userId)
+                .update(updates)
+                .addOnSuccessListener(aVoid -> {
+                    operationStatus.setValue("User removed");
+                    isLoading.setValue(false);
+                })
+                .addOnFailureListener(e -> {
+                    operationStatus.setValue("Error removing user: " + e.getMessage());
+                    isLoading.setValue(false);
+                });
+    }
+
     public void rejectUser(String userId, String rejectedBy, String reason) {
         isLoading.setValue(true);
 

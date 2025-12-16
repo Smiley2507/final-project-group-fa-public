@@ -12,6 +12,7 @@ import android.widget.RadioGroup;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -36,6 +37,13 @@ public class CreateProfileActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_create_profile);
+
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("Create Profile");
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         firestore = FirebaseFirestore.getInstance();
         currentUser = FirebaseAuth.getInstance().getCurrentUser();
@@ -89,20 +97,25 @@ public class CreateProfileActivity extends AppCompatActivity {
         newUser.put("name", fullName);
         newUser.put("role", role);
         newUser.put("phoneNumber", currentUser.getPhoneNumber());
+        newUser.put("status", "pending");
         newUser.put("createdAt", com.google.firebase.firestore.FieldValue.serverTimestamp());
 
         firestore.collection("users").document(currentUser.getUid()).set(newUser)
                 .addOnSuccessListener(aVoid -> {
                     setLoading(false);
-                    Toast.makeText(this, "Profile created successfully!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Profile created. Waiting for admin approval.", Toast.LENGTH_LONG).show();
                     // --- NEW: Log the sign_up event ---
                     Bundle bundle = new Bundle();
                     bundle.putString(FirebaseAnalytics.Param.METHOD, "phone_otp");
                     bundle.putString("user_role", role); // Custom parameter
                     mFirebaseAnalytics.logEvent(FirebaseAnalytics.Event.SIGN_UP, bundle);
                     // --- END OF NEW CODE ---
-                    // Navigate to the correct dashboard based on the selected role
-                    navigateToDashboard(role);
+
+                    // Keep the user signed in and show a "pending approval" screen.
+                    Intent intent = new Intent(this, PendingApprovalActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
                 })
                 .addOnFailureListener(e -> {
                     setLoading(false);
@@ -125,6 +138,12 @@ public class CreateProfileActivity extends AppCompatActivity {
         for (int i = 0; i < roleRadioGroup.getChildCount(); i++) {
             roleRadioGroup.getChildAt(i).setEnabled(!isLoading);
         }
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        onBackPressed();
+        return true;
     }
 }
 

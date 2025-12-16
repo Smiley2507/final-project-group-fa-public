@@ -59,7 +59,7 @@ public class VideoCallViewModel extends AndroidViewModel implements SignalingCli
         Log.d(TAG, "Meeting ID: " + meetingId);
         Log.d(TAG, "Patient: " + consultation.getPatientName());
         Log.d(TAG, "CHW ID: " + consultation.getChwId());
-        Log.d(TAG, "Doctor ID: " + consultation.getDoctorId());
+        Log.d(TAG, "Doctor ID: " + consultation.getAssignedDoctorId());
 
         signalingClient = new SignalingClient(meetingId, this);
 

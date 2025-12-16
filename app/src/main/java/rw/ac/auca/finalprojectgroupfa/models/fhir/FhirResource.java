@@ -1,6 +1,5 @@
 package rw.ac.auca.finalprojectgroupfa.models.fhir;
 
-
 import com.google.gson.annotations.SerializedName;
 
 import java.io.Serializable;
@@ -22,7 +21,12 @@ public class FhirResource implements Serializable {
     public FhirResource(String resourceType) {
         this.resourceType = resourceType;
     }
+
     public String getId() {
         return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
     }
 }

@@ -9,6 +9,8 @@ import androidx.work.WorkerParameters;import com.google.gson.Gson;
 
 import java.io.IOException;
 
+import com.google.firebase.firestore.FirebaseFirestore;
+
 import retrofit2.Response;
 import rw.ac.auca.finalprojectgroupfa.api.ApiClient;
 import rw.ac.auca.finalprojectgroupfa.api.FhirApiService;
@@ -37,6 +39,7 @@ public class SyncWorker extends Worker {
     private final FhirApiService apiService;
     private final Gson gson;
     private final ExecutorService databaseExecutor;
+    private final FirebaseFirestore firestore;
 
     public SyncWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -48,6 +51,7 @@ public class SyncWorker extends Worker {
         apiService = ApiClient.getApiService();
         gson = new Gson();
         databaseExecutor = AppDatabase.databaseWriteExecutor;
+        firestore = FirebaseFirestore.getInstance();
     }
 
     @NonNull
@@ -117,6 +121,18 @@ public class SyncWorker extends Worker {
                             localPatient.setFhirPatientId(fhirId);
                             localPatient.setSynced(true);
                             patientDao.update(localPatient);
+
+                            // Best-effort: update Firestore ownership doc with FHIR ID
+                            if (localPatient.getCreatedByUserId() != null && !localPatient.getCreatedByUserId().isEmpty()) {
+                                firestore.collection("users")
+                                        .document(localPatient.getCreatedByUserId())
+                                        .collection("patients")
+                                        .document(localPatient.getLocalUUID())
+                                        .update(
+                                                "fhirPatientId", fhirId,
+                                                "synced", true
+                                        );
+                            }
                         }
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to update local Patient with FHIR ID", e);

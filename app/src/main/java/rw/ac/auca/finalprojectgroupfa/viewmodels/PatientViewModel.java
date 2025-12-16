@@ -4,6 +4,7 @@ import android.app.Application;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 import rw.ac.auca.finalprojectgroupfa.models.Patient;
 import rw.ac.auca.finalprojectgroupfa.repositories.PatientRepository;
 import java.util.List;
@@ -11,34 +12,39 @@ import java.util.UUID;
 
 public class PatientViewModel extends AndroidViewModel {
     private PatientRepository patientRepository;
-    private LiveData<List<Patient>> allPatients;
-    private MutableLiveData<String> searchQuery = new MutableLiveData<>();
+    private LiveData<List<Patient>> filteredPatients;
+    private MutableLiveData<String> searchQuery = new MutableLiveData<>("");
     private MutableLiveData<Boolean> isLoading = new MutableLiveData<>();
     private MutableLiveData<String> operationStatus = new MutableLiveData<>();
 
     public PatientViewModel(Application application) {
         super(application);
         patientRepository = new PatientRepository(application);
-        allPatients = patientRepository.getAllPatients();
+
+        filteredPatients = Transformations.switchMap(searchQuery, query -> {
+            if (query == null || query.isEmpty()) {
+                return patientRepository.getAllPatients();
+            } else {
+                return patientRepository.searchPatients(query);
+            }
+        });
+
         isLoading.setValue(false);
     }
 
-    public LiveData<List<Patient>> getAllPatients() {
-        return allPatients;
+    public LiveData<List<Patient>> getFilteredPatients() {
+        return filteredPatients;
     }
 
-    public LiveData<List<Patient>> getSearchResults() {
-        return patientRepository.searchPatients(searchQuery.getValue() != null ? searchQuery.getValue() : "");
+    // kept for backward compatibility if needed, but should act same as filtered
+    public LiveData<List<Patient>> getAllPatients() {
+        return filteredPatients;
     }
 
     public void insert(Patient patient) {
         isLoading.setValue(true);
         new Thread(() -> {
             try {
-//                // Generate patient ID if not set
-//                if (patient.getPatientId() == null) {
-//                    patient.setPatientId("patient-" + UUID.randomUUID().toString());
-//                }
                 patientRepository.insert(patient);
                 operationStatus.postValue("Patient added successfully!");
             } catch (Exception e) {

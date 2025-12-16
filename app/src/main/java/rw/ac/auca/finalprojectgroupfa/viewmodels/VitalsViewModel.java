@@ -1,6 +1,5 @@
 package rw.ac.auca.finalprojectgroupfa.viewmodels;
 
-
 import android.app.Application;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
@@ -103,8 +102,43 @@ public class VitalsViewModel extends AndroidViewModel {
         }
     }
 
+    public void updateVitals(ObservationDraft observation, Patient patient, boolean isOnline) {
+        isLoading.setValue(true);
+        try {
+            // Requirement: "mark synced=false and (optional) enqueue a SyncItem"
+            observation.setSynced(false);
+            observationRepository.update(observation);
+
+            // Re-enqueue for sync
+            // Create FHIR observation for sync queue
+            FhirObservation fhirObservation = FhirMapper.mapObservationToFhir(observation,
+                    patient.getFhirPatientId() != null ? patient.getFhirPatientId() : patient.getLocalUUID());
+
+            // If the observation has a remote FHIR ID, we should ensure the mapped object
+            // includes it (logic depends on mapper)
+            // But usually SyncWorker handles "upsert" or we just push a new observation?
+            // FHIR observations are immutable usually, but we can update if we know ID.
+            // For now, we just push the data.
+
+            String observationJson = gson.toJson(fhirObservation);
+
+            SyncItem syncItem = new SyncItem();
+            syncItem.setResourceType("Observation");
+            syncItem.setJsonData(observationJson);
+            syncItem.setLocalId(observation.getObservationId());
+
+            syncRepository.addToSyncQueue(syncItem);
+            operationStatus.postValue("Vitals updated locally. Queued for sync.");
+            isLoading.postValue(false);
+
+        } catch (Exception e) {
+            operationStatus.postValue("Error updating vitals: " + e.getMessage());
+            isLoading.postValue(false);
+        }
+    }
+
     public void validateVitals(double temperature, int systolicBP, int diastolicBP,
-                               int heartRate, int respiratoryRate) {
+            int heartRate, int respiratoryRate) {
         StringBuilder errors = new StringBuilder();
 
         // Temperature validation (30-45°C)

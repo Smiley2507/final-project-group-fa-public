@@ -15,7 +15,8 @@ import rw.ac.auca.finalprojectgroupfa.adapters.ChwConsultationAdapter;
 import rw.ac.auca.finalprojectgroupfa.models.ConsultationRequest;
 import rw.ac.auca.finalprojectgroupfa.viewmodels.ChwDashboardViewModel;
 
-public class ChwConsultationListActivity extends AppCompatActivity implements ChwConsultationAdapter.OnChwConsultationListener {
+public class ChwConsultationListActivity extends AppCompatActivity
+        implements ChwConsultationAdapter.OnChwConsultationListener {
 
     private ChwDashboardViewModel viewModel;
     private RecyclerView recyclerView;
@@ -35,7 +36,7 @@ public class ChwConsultationListActivity extends AppCompatActivity implements Ch
         recyclerView = findViewById(R.id.chwConsultationsRecyclerView);
         emptyStateText = findViewById(R.id.emptyStateText);
 
-        adapter = new ChwConsultationAdapter(null, this);
+        adapter = new ChwConsultationAdapter(null, this, "chw");
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
 
@@ -56,7 +57,7 @@ public class ChwConsultationListActivity extends AppCompatActivity implements Ch
 
     @Override
     public void onStartChat(ConsultationRequest request) {
-        Intent intent = new Intent(this, ChatActivity.class);
+        Intent intent = new Intent(this, ConsultationDetailActivity.class);
         intent.putExtra("CONSULTATION_REQUEST", request);
         startActivity(intent);
     }

@@ -17,7 +17,8 @@ public class ObservationRepository {
         observationDraftDao = db.observationDraftDao();
     }
 
-    // This method will be called by the ViewModel to get observations for a patient.
+    // This method will be called by the ViewModel to get observations for a
+    // patient.
     // Room handles running this query on a background thread automatically.
     public LiveData<List<ObservationDraft>> getObservationsForPatient(int patientId) {
         allObservationsForPatient = observationDraftDao.getObservationsByPatientId(patientId);
@@ -34,6 +35,12 @@ public class ObservationRepository {
     public void delete(ObservationDraft observation) {
         AppDatabase.databaseWriteExecutor.execute(() -> {
             observationDraftDao.delete(observation);
+        });
+    }
+
+    public void update(ObservationDraft observation) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            observationDraftDao.update(observation);
         });
     }
 }

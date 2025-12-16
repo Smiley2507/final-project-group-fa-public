@@ -16,7 +16,7 @@ import rw.ac.auca.finalprojectgroupfa.models.SyncItem;
 
 @Database(
         entities = {Patient.class, ObservationDraft.class, SyncItem.class, ConsultationRequest.class},
-        version = 8,
+        version = 10,
         exportSchema = false
 )
 @TypeConverters({DateConverter.class})  // Add this line

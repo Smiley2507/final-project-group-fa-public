@@ -2,9 +2,13 @@ package rw.ac.auca.finalprojectgroupfa.activities;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.view.View;
 import android.widget.*;
+
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -29,6 +33,13 @@ public class VitalsHistoryActivity extends AppCompatActivity implements VitalsHi
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_vitals_history);
+
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("Vitals History");
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         // Get patient data from intent
         currentPatient = (Patient) getIntent().getSerializableExtra("PATIENT");
@@ -98,65 +109,18 @@ public class VitalsHistoryActivity extends AppCompatActivity implements VitalsHi
 
     @Override
     public void onVitalClick(ObservationDraft observation) {
-        // Show vitals details
-        showVitalsDetails(observation);
+        Intent intent = new Intent(this, VitalsDetailActivity.class);
+        intent.putExtra("OBSERVATION", observation);
+        intent.putExtra("PATIENT", currentPatient);
+        startActivity(intent);
     }
 
-    // This method is not part of the interface but can be used for long clicks
-    private void onVitalsLongClick(ObservationDraft observation) {
-        // Show context menu for delete option
-        showContextMenu(observation);
-    }
-
-    private void showVitalsDetails(ObservationDraft observation) {
-        String details = String.format(Locale.getDefault(),
-                "Vitals Details\n\n" +
-                        "Date: %s\n" +
-                        "Temperature: %.1f°C\n" +
-                        "Blood Pressure: %d/%d mmHg\n" +
-                        "Heart Rate: %d bpm\n" +
-                        "Respiratory Rate: %d breaths/min\n" +
-                        "Symptoms: %s\n" +
-                        "Status: %s",
-                new SimpleDateFormat("MMM dd, yyyy 'at' HH:mm", Locale.getDefault()).format(observation.getRecordedAt()),
-                observation.getTemperature(),
-                observation.getSystolicBP(),
-                observation.getDiastolicBP(),
-                observation.getHeartRate(),
-                observation.getRespiratoryRate(),
-                observation.getSymptoms() != null ? observation.getSymptoms() : "None",
-                observation.isSynced() ? "Synced with server" : "Saved offline"
-        );
-
-        new android.app.AlertDialog.Builder(this)
-                .setTitle("Vitals Details")
-                .setMessage(details)
-                .setPositiveButton("OK", null)
-                .show();
-    }
-
-    private void showContextMenu(ObservationDraft observation) {
-        CharSequence[] options = {"Delete Vitals Record"};
-
-        new android.app.AlertDialog.Builder(this)
-                .setTitle("Options")
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) {
-                        deleteVitalsRecord(observation);
-                    }
-                })
-                .show();
-    }
-
-    private void deleteVitalsRecord(ObservationDraft observation) {
-        new android.app.AlertDialog.Builder(this)
-                .setTitle("Delete Vitals Record")
-                .setMessage("Are you sure you want to delete this vitals record?")
-                .setPositiveButton("Delete", (dialog, which) -> {
-                    vitalsHistoryViewModel.deleteObservation(observation);
-                    Toast.makeText(this, "Vitals record deleted", Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton("Cancel", null)
-                .show();
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            onBackPressed();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 }

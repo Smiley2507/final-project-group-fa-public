@@ -26,9 +26,13 @@ public class VideoCallManager {
 
     public interface CallStateListener {
         void onCallConnected();
+
         void onCallDisconnected();
+
         void onCallFailed(String error);
+
         void onLocalStreamAdded();
+
         void onRemoteStreamAdded();
     }
 
@@ -44,8 +48,7 @@ public class VideoCallManager {
         PeerConnectionFactory.initialize(
                 PeerConnectionFactory.InitializationOptions.builder(context)
                         .setEnableInternalTracer(true)
-                        .createInitializationOptions()
-        );
+                        .createInitializationOptions());
 
         // Create EGL base
         eglBase = EglBase.create();
@@ -56,10 +59,33 @@ public class VideoCallManager {
                 .setOptions(options)
                 .createPeerConnectionFactory();
 
-        // Configure ICE servers (STUN servers)
+        // Configure ICE servers (STUN and TURN servers for cross-network connectivity)
         iceServers = new ArrayList<>();
+
+        // Google's public STUN servers
         iceServers.add(PeerConnection.IceServer.builder("stun:stun.l.google.com:19302").createIceServer());
         iceServers.add(PeerConnection.IceServer.builder("stun:stun1.l.google.com:19302").createIceServer());
+        iceServers.add(PeerConnection.IceServer.builder("stun:stun2.l.google.com:19302").createIceServer());
+
+        // Free public TURN servers for cross-network connectivity
+        // OpenRelay - Free TURN server
+        iceServers.add(PeerConnection.IceServer.builder("turn:openrelay.metered.ca:80")
+                .setUsername("openrelayproject")
+                .setPassword("openrelayproject")
+                .createIceServer());
+
+        iceServers.add(PeerConnection.IceServer.builder("turn:openrelay.metered.ca:443")
+                .setUsername("openrelayproject")
+                .setPassword("openrelayproject")
+                .createIceServer());
+
+        // Additional TURN server with TCP
+        iceServers.add(PeerConnection.IceServer.builder("turn:openrelay.metered.ca:443?transport=tcp")
+                .setUsername("openrelayproject")
+                .setPassword("openrelayproject")
+                .createIceServer());
+
+        Log.d(TAG, "Configured " + iceServers.size() + " ICE servers (STUN + TURN)");
     }
 
     public void initializeVideoViews(SurfaceViewRenderer localView, SurfaceViewRenderer remoteView) {
@@ -76,6 +102,10 @@ public class VideoCallManager {
         remoteView.setEnableHardwareScaler(true);
     }
 
+    public SurfaceViewRenderer getRemoteVideoView() {
+        return remoteVideoView;
+    }
+
     public void startLocalStream() {
         try {
             // Create video source
@@ -83,8 +113,8 @@ public class VideoCallManager {
             videoSource = factory.createVideoSource(false);
 
             // Create video capturer
-            SurfaceTextureHelper surfaceTextureHelper =
-                    SurfaceTextureHelper.create("CaptureThread", eglBase.getEglBaseContext());
+            SurfaceTextureHelper surfaceTextureHelper = SurfaceTextureHelper.create("CaptureThread",
+                    eglBase.getEglBaseContext());
             capturer.initialize(surfaceTextureHelper, context, videoSource.getCapturerObserver());
             capturer.startCapture(640, 480, 30);
 
@@ -184,7 +214,70 @@ public class VideoCallManager {
         }
     }
 
+    private PeerConnection peerConnection;
+
+    public void createPeerConnection(PeerConnection.Observer observer) {
+        if (factory == null) {
+            initializeWebRTC();
+        }
+
+        PeerConnection.RTCConfiguration rtcConfig = new PeerConnection.RTCConfiguration(iceServers);
+        peerConnection = factory.createPeerConnection(rtcConfig, observer);
+
+        // Add streams
+        if (localVideoTrack != null && localAudioTrack != null) {
+            MediaStream stream = factory.createLocalMediaStream("102");
+            stream.addTrack(localVideoTrack);
+            stream.addTrack(localAudioTrack);
+            peerConnection.addStream(stream);
+        }
+    }
+
+    public void createOffer(SdpObserver sdpObserver) {
+        if (peerConnection != null) {
+            peerConnection.createOffer(sdpObserver, new MediaConstraints());
+        }
+    }
+
+    public void createAnswer(SdpObserver sdpObserver) {
+        if (peerConnection != null) {
+            peerConnection.createAnswer(sdpObserver, new MediaConstraints());
+        }
+    }
+
+    public void setLocalDescription(SdpObserver sdpObserver, SessionDescription sdp) {
+        if (peerConnection != null) {
+            peerConnection.setLocalDescription(sdpObserver, sdp);
+        }
+    }
+
+    public void setRemoteDescription(SdpObserver sdpObserver, SessionDescription sdp) {
+        if (peerConnection != null) {
+            peerConnection.setRemoteDescription(sdpObserver, sdp);
+        }
+    }
+
+    public void addIceCandidate(IceCandidate candidate) {
+        if (peerConnection != null) {
+            peerConnection.addIceCandidate(candidate);
+        }
+    }
+
+    public PeerConnection getPeerConnection() {
+        return peerConnection;
+    }
+
+    // ... existing startLocalStream, toggle, switch, cleanup methods ...
+
+    public void closePeerConnection() {
+        if (peerConnection != null) {
+            peerConnection.close();
+            peerConnection = null;
+        }
+    }
+
     public void cleanup() {
+        closePeerConnection();
         stopLocalStream();
 
         if (localVideoView != null) {

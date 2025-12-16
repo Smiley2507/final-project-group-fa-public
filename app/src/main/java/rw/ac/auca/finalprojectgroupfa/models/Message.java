@@ -10,7 +10,8 @@ public class Message {
     private Date timestamp; // Use java.util.Date for Firestore
 
     // IMPORTANT: Firestore requires a no-argument constructor for deserialization
-    public Message() {}
+    public Message() {
+    }
 
     public Message(String text, String senderId, String senderName, String senderRole, Date timestamp) {
         this.text = text;

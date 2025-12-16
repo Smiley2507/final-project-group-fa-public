@@ -59,7 +59,8 @@ public class ChatViewModel extends AndroidViewModel {
     }
 
     private void listenForMessages() {
-        if (currentConsultation == null || currentConsultation.getRequestId() == null || currentConsultation.getRequestId().isEmpty()) {
+        if (currentConsultation == null || currentConsultation.getRequestId() == null
+                || currentConsultation.getRequestId().isEmpty()) {
             operationStatus.setValue("Error: Invalid consultation request ID");
             return;
         }
@@ -93,7 +94,13 @@ public class ChatViewModel extends AndroidViewModel {
         if (text.trim().isEmpty() || currentConsultation == null || currentUserId == null) {
             return;
         }
-        
+        sendMessageInternal(text);
+    }
+
+    private void sendMessageInternal(String text) {
+        if (currentConsultation == null || currentUserId == null)
+            return;
+
         // Validate requestId before sending
         if (currentConsultation.getRequestId() == null || currentConsultation.getRequestId().isEmpty()) {
             operationStatus.setValue("Error: Invalid consultation request ID");
@@ -103,11 +110,13 @@ public class ChatViewModel extends AndroidViewModel {
         // Create a new Message object
         Message message = new Message(
                 text.trim(),
-                currentUserId,    // Use the real user ID
-                currentUserName,  // Use the fetched user name
-                currentUserRole,  // Use the fetched user role
-                new Date()        // Use java.util.Date for the timestamp
+                currentUserId, // Use the real user ID
+                currentUserName, // Use the fetched user name
+                currentUserRole, // Use the fetched user role
+                new Date() // Use java.util.Date for the timestamp
         );
+        // message.setType(type); // Removed
+        // message.setAttachmentUrl(attachmentUrl); // Removed
 
         // Add the message to the "messages" subcollection in Firestore
         firestore.collection("consultations")

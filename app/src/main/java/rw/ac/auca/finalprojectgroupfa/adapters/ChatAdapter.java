@@ -74,6 +74,7 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     // ViewHolder for messages sent by the current user
     private class SentMessageViewHolder extends RecyclerView.ViewHolder {
         private final TextView messageText;
+
         private final TextView timeText;
 
         SentMessageViewHolder(View itemView) {
@@ -83,7 +84,9 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
 
         void bind(Message message) {
+            messageText.setVisibility(View.VISIBLE);
             messageText.setText(message.getText());
+
             if (message.getTimestamp() != null) {
                 timeText.setText(timeFormat.format(message.getTimestamp()));
             }
@@ -93,6 +96,7 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     // ViewHolder for messages received from other users
     private class ReceivedMessageViewHolder extends RecyclerView.ViewHolder {
         private final TextView messageText;
+
         private final TextView timeText;
         private final TextView senderNameText;
 
@@ -104,7 +108,9 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
 
         void bind(Message message) {
+            messageText.setVisibility(View.VISIBLE);
             messageText.setText(message.getText());
+
             if (message.getTimestamp() != null) {
                 timeText.setText(timeFormat.format(message.getTimestamp()));
             }

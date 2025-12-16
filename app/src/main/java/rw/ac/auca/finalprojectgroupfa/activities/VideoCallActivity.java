@@ -126,15 +126,6 @@ public class VideoCallActivity extends AppCompatActivity {
 
     private void startVideoCall() {
         videoCallViewModel.initializeCall(currentConsultation);
-
-        // Start local video stream
-        videoCallViewModel.getVideoCallManager().startLocalStream();
-
-        // In a real implementation, you would connect to signaling server here
-        // For this demo, we'll simulate a successful connection after 2 seconds
-        new android.os.Handler().postDelayed(() -> {
-            videoCallViewModel.getCallState().setValue(VideoCallViewModel.CallState.CONNECTED);
-        }, 2000);
     }
 
     private void updateUIForCallState(VideoCallViewModel.CallState callState) {
@@ -197,7 +188,8 @@ public class VideoCallActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+            @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == CAMERA_MIC_PERMISSION_REQUEST_CODE) {
             boolean allGranted = true;
@@ -211,7 +203,8 @@ public class VideoCallActivity extends AppCompatActivity {
             if (allGranted) {
                 startVideoCall();
             } else {
-                Toast.makeText(this, "Camera and microphone permissions are required for video calls", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Camera and microphone permissions are required for video calls",
+                        Toast.LENGTH_LONG).show();
                 finish();
             }
         }

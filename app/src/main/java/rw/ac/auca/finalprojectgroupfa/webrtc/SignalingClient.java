@@ -1,186 +1,156 @@
 package rw.ac.auca.finalprojectgroupfa.webrtc;
 
 import android.util.Log;
-import org.json.JSONException;
-import org.json.JSONObject;
-import io.socket.client.IO;
-import io.socket.client.Socket;
-import io.socket.emitter.Emitter;
-import java.net.URISyntaxException;
+
+import androidx.annotation.NonNull;
+
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
+
+import org.webrtc.IceCandidate;
+import org.webrtc.SessionDescription;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class SignalingClient {
     private static final String TAG = "SignalingClient";
+    private static final String CALLS_COLLECTION = "calls";
+    private static final String CANDIDATES_COLLECTION = "candidates";
 
-    private Socket socket;
-    private SignalingListener listener;
-    private String roomId;
-    private String userId;
+    private FirebaseFirestore db;
+    private String meetingID;
+    private SignalingInterface callback;
 
-    public interface SignalingListener {
-        void onConnected();
-        void onDisconnected();
-        void onOfferReceived(String offer);
-        void onAnswerReceived(String answer);
-        void onIceCandidateReceived(String candidate, String sdpMid, int sdpMLineIndex);
-        void onUserJoined(String userId);
-        void onUserLeft(String userId);
-        void onError(String error);
+    public interface SignalingInterface {
+        void onOfferReceived(SessionDescription description);
+
+        void onAnswerReceived(SessionDescription description);
+
+        void onIceCandidateReceived(IceCandidate candidate);
+
+        void onSignalingError(String error);
     }
 
-    public SignalingClient(String serverUrl, String roomId, String userId) {
-        this.roomId = roomId;
-        this.userId = userId;
+    public SignalingClient(String meetingID, SignalingInterface callback) {
+        this.db = FirebaseFirestore.getInstance();
+        this.meetingID = meetingID;
+        this.callback = callback;
+    }
 
-        try {
-            IO.Options options = IO.Options.builder()
-                    .setForceNew(true)
-                    .build();
+    public void createOrJoin(String role) {
+        Log.d(TAG, "createOrJoin called with role: " + role + ", meetingID: " + meetingID);
+        // Simple logic: if role is "initiator", clear previous call data
+        if ("initiator".equals(role)) {
+            Log.d(TAG, "Clearing previous call data for initiator");
+            db.collection(CALLS_COLLECTION).document(meetingID).delete();
+        }
 
-            socket = IO.socket(serverUrl, options);
-            setupListeners();
+        // Listen for changes
+        listenForSignalingEvents();
+    }
 
-        } catch (URISyntaxException e) {
-            Log.e(TAG, "Invalid server URL: " + e.getMessage());
+    private void listenForSignalingEvents() {
+        db.collection(CALLS_COLLECTION).document(meetingID)
+                .addSnapshotListener((snapshot, e) -> {
+                    if (e != null) {
+                        Log.e(TAG, "Listen failed: " + e);
+                        if (callback != null) {
+                            callback.onSignalingError("Firestore connection failed: " + e.getMessage());
+                        }
+                        return;
+                    }
+
+                    if (snapshot != null && snapshot.exists()) {
+                        handleSignalingSnapshot(snapshot);
+                    }
+                });
+
+        db.collection(CALLS_COLLECTION).document(meetingID)
+                .collection(CANDIDATES_COLLECTION)
+                .addSnapshotListener((snapshots, e) -> {
+                    if (e != null) {
+                        Log.e(TAG, "ICE candidates listen failed: " + e);
+                        if (callback != null) {
+                            callback.onSignalingError("Failed to receive ICE candidates: " + e.getMessage());
+                        }
+                        return;
+                    }
+
+                    if (snapshots != null) {
+                        for (com.google.firebase.firestore.DocumentChange dc : snapshots.getDocumentChanges()) {
+                            if (dc.getType() == com.google.firebase.firestore.DocumentChange.Type.ADDED) {
+                                handleIceCandidate(dc.getDocument());
+                            }
+                        }
+                    }
+                });
+    }
+
+    private void handleSignalingSnapshot(DocumentSnapshot snapshot) {
+        if (snapshot.contains("type") && snapshot.contains("sdp")) {
+            String type = snapshot.getString("type");
+            String sdp = snapshot.getString("sdp");
+
+            SessionDescription.Type sdpType;
+            if ("OFFER".equalsIgnoreCase(type)) {
+                sdpType = SessionDescription.Type.OFFER;
+                callback.onOfferReceived(new SessionDescription(sdpType, sdp));
+            } else if ("ANSWER".equalsIgnoreCase(type)) {
+                sdpType = SessionDescription.Type.ANSWER;
+                callback.onAnswerReceived(new SessionDescription(sdpType, sdp));
+            }
         }
     }
 
-    private void setupListeners() {
-        socket.on(Socket.EVENT_CONNECT, args -> {
-            Log.d(TAG, "Connected to signaling server");
-            joinRoom();
-            if (listener != null) {
-                listener.onConnected();
-            }
-        });
+    private void handleIceCandidate(DocumentSnapshot document) {
+        String sdpMid = document.getString("sdpMid");
+        Long sdpMLineIndex = document.getLong("sdpMLineIndex");
+        String sdp = document.getString("sdp");
 
-        socket.on(Socket.EVENT_DISCONNECT, args -> {
-            Log.d(TAG, "Disconnected from signaling server");
-            if (listener != null) {
-                listener.onDisconnected();
-            }
-        });
-
-        socket.on("user-joined", args -> {
-            String joinedUserId = (String) args[0];
-            Log.d(TAG, "User joined: " + joinedUserId);
-            if (listener != null) {
-                listener.onUserJoined(joinedUserId);
-            }
-        });
-
-        socket.on("user-left", args -> {
-            String leftUserId = (String) args[0];
-            Log.d(TAG, "User left: " + leftUserId);
-            if (listener != null) {
-                listener.onUserLeft(leftUserId);
-            }
-        });
-
-        socket.on("offer", args -> {
-            try {
-                JSONObject data = (JSONObject) args[0];
-                String offer = data.getString("offer");
-                Log.d(TAG, "Offer received");
-                if (listener != null) {
-                    listener.onOfferReceived(offer);
-                }
-            } catch (JSONException e) {
-                Log.e(TAG, "Error parsing offer: " + e.getMessage());
-            }
-        });
-
-        socket.on("answer", args -> {
-            try {
-                JSONObject data = (JSONObject) args[0];
-                String answer = data.getString("answer");
-                Log.d(TAG, "Answer received");
-                if (listener != null) {
-                    listener.onAnswerReceived(answer);
-                }
-            } catch (JSONException e) {
-                Log.e(TAG, "Error parsing answer: " + e.getMessage());
-            }
-        });
-
-        socket.on("ice-candidate", args -> {
-            try {
-                JSONObject data = (JSONObject) args[0];
-                String candidate = data.getString("candidate");
-                String sdpMid = data.getString("sdpMid");
-                int sdpMLineIndex = data.getInt("sdpMLineIndex");
-                Log.d(TAG, "ICE candidate received");
-                if (listener != null) {
-                    listener.onIceCandidateReceived(candidate, sdpMid, sdpMLineIndex);
-                }
-            } catch (JSONException e) {
-                Log.e(TAG, "Error parsing ICE candidate: " + e.getMessage());
-            }
-        });
-    }
-
-    private void joinRoom() {
-        try {
-            JSONObject data = new JSONObject();
-            data.put("roomId", roomId);
-            data.put("userId", userId);
-            socket.emit("join-room", data);
-        } catch (JSONException e) {
-            Log.e(TAG, "Error joining room: " + e.getMessage());
+        if (sdpMid != null && sdpMLineIndex != null && sdp != null) {
+            IceCandidate candidate = new IceCandidate(sdpMid, sdpMLineIndex.intValue(), sdp);
+            callback.onIceCandidateReceived(candidate);
         }
     }
 
-    public void connect() {
-        if (socket != null && !socket.connected()) {
-            socket.connect();
-        }
+    public void sendOffer(SessionDescription sessionDescription) {
+        Map<String, Object> offerMap = new HashMap<>();
+        offerMap.put("type", "OFFER");
+        offerMap.put("sdp", sessionDescription.description);
+
+        db.collection(CALLS_COLLECTION).document(meetingID)
+                .set(offerMap, SetOptions.merge())
+                .addOnSuccessListener(aVoid -> Log.d(TAG, "Offer sent"))
+                .addOnFailureListener(e -> Log.e(TAG, "Error sending offer", e));
     }
 
-    public void disconnect() {
-        if (socket != null && socket.connected()) {
-            socket.disconnect();
-        }
+    public void sendAnswer(SessionDescription sessionDescription) {
+        Map<String, Object> answerMap = new HashMap<>();
+        answerMap.put("type", "ANSWER");
+        answerMap.put("sdp", sessionDescription.description);
+
+        db.collection(CALLS_COLLECTION).document(meetingID)
+                .set(answerMap, SetOptions.merge())
+                .addOnSuccessListener(aVoid -> Log.d(TAG, "Answer sent"))
+                .addOnFailureListener(e -> Log.e(TAG, "Error sending answer", e));
     }
 
-    public void sendOffer(String offer) {
-        try {
-            JSONObject data = new JSONObject();
-            data.put("roomId", roomId);
-            data.put("offer", offer);
-            socket.emit("offer", data);
-        } catch (JSONException e) {
-            Log.e(TAG, "Error sending offer: " + e.getMessage());
-        }
+    public void sendIceCandidate(IceCandidate iceCandidate) {
+        Map<String, Object> candidateMap = new HashMap<>();
+        candidateMap.put("sdp", iceCandidate.sdp);
+        candidateMap.put("sdpMid", iceCandidate.sdpMid);
+        candidateMap.put("sdpMLineIndex", iceCandidate.sdpMLineIndex);
+
+        db.collection(CALLS_COLLECTION).document(meetingID)
+                .collection(CANDIDATES_COLLECTION)
+                .add(candidateMap)
+                .addOnSuccessListener(ref -> Log.d(TAG, "ICE Candidate sent"))
+                .addOnFailureListener(e -> Log.e(TAG, "Error sending ICE", e));
     }
 
-    public void sendAnswer(String answer) {
-        try {
-            JSONObject data = new JSONObject();
-            data.put("roomId", roomId);
-            data.put("answer", answer);
-            socket.emit("answer", data);
-        } catch (JSONException e) {
-            Log.e(TAG, "Error sending answer: " + e.getMessage());
-        }
-    }
-
-    public void sendIceCandidate(String candidate, String sdpMid, int sdpMLineIndex) {
-        try {
-            JSONObject data = new JSONObject();
-            data.put("roomId", roomId);
-            data.put("candidate", candidate);
-            data.put("sdpMid", sdpMid);
-            data.put("sdpMLineIndex", sdpMLineIndex);
-            socket.emit("ice-candidate", data);
-        } catch (JSONException e) {
-            Log.e(TAG, "Error sending ICE candidate: " + e.getMessage());
-        }
-    }
-
-    public void setSignalingListener(SignalingListener listener) {
-        this.listener = listener;
-    }
-
-    public boolean isConnected() {
-        return socket != null && socket.connected();
+    public void checkRoomExists(com.google.android.gms.tasks.OnCompleteListener<DocumentSnapshot> listener) {
+        db.collection(CALLS_COLLECTION).document(meetingID).get().addOnCompleteListener(listener);
     }
 }

@@ -1,3 +1,74 @@
 <resources>
-    <string name="app_name">Final Project Group FA</string>
+    <string name="app_name">HealthConnect</string>
+    <string name="title_activity_main">MainActivity</string>
+    <!-- ... other strings ... -->
+    
+    <string-array name="user_roles">
+        <item>Doctor/Nurse</item>
+        <item>Community Health Worker (CHW)</item>
+        <item>Admin</item>
+    </string-array>
+
+    <string name="title_activity_login">Login Activity</string>
+    <string name="title_activity_admin_panel">Admin Panel</string>
+    <string name="welcome_admin">Welcome, %s (Admin)</string>
+    <string name="title_activity_chw_dashboard">CHW Dashboard</string>
+    <string name="welcome_chw">Welcome, %s (CHW)</string>
+    <string name="title_activity_doctor_dashboard">Doctor Dashboard</string>
+    <string name="welcome_doctor">Welcome, Dr. %s</string>
+    <string name="title_activity_add_patient">Add New Patient</string>
+    <string name="title_activity_patient_list">Patient List</string>
+    <string name="title_activity_patient_detail">Patient Details</string>
+    <string name="title_activity_vitals">Record Vitals</string>
+    <string name="title_activity_consultation_request">Request Consultation</string>
+    <string name="title_activity_vitals_detail">Vitals Detail</string>
+    <string name="title_activity_reports">Reports</string>
+    <string name="title_activity_chw_consultation_list">My Consultations</string>
+    <string name="title_activity_consultation_detail">Consultation Chat</string>
+    <string name="title_activity_consultation_details">Consultation Details</string>
+    
+    <!-- KPI Titles -->
+    <string name="kpi_total_patients">Total Patients</string>
+    <string name="kpi_total_consultations">Total Consultations</string>
+    <string name="kpi_pending_requests">Pending Requests</string>
+    <string name="kpi_active_consultations">Active Cases</string>
+    <string name="doctor_dashboard_summary">You have %1$d pending requests and %2$d active consultations.</string>
+    <string name="active_consultation_title">Active Consultation</string>
+    
+    <!-- Restored strings -->
+    <string name="welcome_back">Welcome Back,</string>
+    <string name="dashboard_summary">Dashboard Summary</string>
+    <string name="quick_actions">Quick Actions</string>
+    <string name="add_patient">Add Patient</string>
+    <string name="recent_activity">Recent Activity</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_patients">Patients</string>
+    <string name="nav_consultations">Consultations</string>
+    <string name="nav_reports">Reports</string>
+    <string name="menu_profile">Profile</string>
+    
+    <string-array name="consultation_priorities">
+        <item>High</item>
+        <item>Medium</item>
+        <item>Low</item>
+    </string-array>
+
+    <plurals name="pending_requests_summary">
+        <item quantity="one">%d pending request</item>
+        <item quantity="other">%d pending requests</item>
+    </plurals>
+    <plurals name="active_consultations_summary">
+        <item quantity="one">%d active case</item>
+        <item quantity="other">%d active cases</item>
+    </plurals>
+    <plurals name="completed_today_summary">
+        <item quantity="one">%d completed today</item>
+        <item quantity="other">%d completed today</item>
+    </plurals>
+    
+    <string name="kpi_completed_today">Completed Today</string>
+    <string name="chw_dashboard_title">CHW Dashboard</string>
+    <string name="no_activity_summary">No activity to report.</string>
+    <string name="new_consultation">New Consultation</string>
+
 </resources>

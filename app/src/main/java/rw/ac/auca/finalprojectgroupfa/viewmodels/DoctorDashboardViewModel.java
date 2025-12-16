@@ -8,7 +8,10 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.google.firebase.firestore.DocumentChange;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
 
 import rw.ac.auca.finalprojectgroupfa.database.AppDatabase;
 import rw.ac.auca.finalprojectgroupfa.models.ConsultationRequest;
@@ -33,12 +36,18 @@ import rw.ac.auca.finalprojectgroupfa.models.KPICard;
 public class DoctorDashboardViewModel extends AndroidViewModel {
     private ConsultationRepository consultationRepository;
     private FhirRepository fhirRepository;
+    private FirebaseFirestore firestore;
+
     private MutableLiveData<List<ConsultationRequest>> pendingRequests = new MutableLiveData<>();
     private MutableLiveData<List<ConsultationRequest>> activeConsultations = new MutableLiveData<>();
     private MutableLiveData<Boolean> isLoading = new MutableLiveData<>();
     private MutableLiveData<String> operationStatus = new MutableLiveData<>();
     private MutableLiveData<List<KPICard>> doctorKPIs = new MutableLiveData<>();
-    
+
+    private ListenerRegistration pendingListener;
+    private ListenerRegistration activeListener;
+    private boolean pendingListenerInitialized = false;
+
     // Executor for database operations
     private Executor executor = Executors.newSingleThreadExecutor();
 
@@ -46,28 +55,141 @@ public class DoctorDashboardViewModel extends AndroidViewModel {
         super(application);
         consultationRepository = new ConsultationRepository(application);
         fhirRepository = new FhirRepository();
+        firestore = FirebaseFirestore.getInstance();
         isLoading.setValue(false);
 
-        // Load initial data
-        loadPendingRequests();
-        loadActiveConsultations();
+        // Initial data from local DB so the UI isn't empty while Firestore loads
+        loadPendingRequestsFromDb();
+        loadActiveConsultationsFromDb();
     }
 
-    private void loadPendingRequests() {
-        // Show all consultation requests that are still pending (not yet accepted/declined)
+    private void loadPendingRequestsFromDb() {
         consultationRepository.getRequestsByStatus("pending")
                 .observeForever(requests -> {
                     List<ConsultationRequest> pending =
                             requests != null ? requests : java.util.Collections.emptyList();
-                    pendingRequests.setValue(pending);
+                    pendingRequests.postValue(pending);
                 });
     }
 
-    private void loadActiveConsultations() {
+    private void loadActiveConsultationsFromDb() {
         consultationRepository.getRequestsByStatus("accepted").observeForever(requests -> {
             List<ConsultationRequest> active = requests != null ? requests : java.util.Collections.emptyList();
-            activeConsultations.setValue(active);
+            activeConsultations.postValue(active);
         });
+    }
+
+    /**
+     * Call once the doctorId is known.
+     * Keeps local Room cache in sync and drives local notifications.
+     */
+    public void startListeningToConsultations(String doctorId) {
+        stopListening();
+
+        // Pending consultations (unassigned)
+        pendingListenerInitialized = false;
+        pendingListener = firestore.collection("consultations")
+                .whereEqualTo("status", "pending")
+                .addSnapshotListener((snapshots, e) -> {
+                    if (e != null || snapshots == null) return;
+
+                    // Local notification for newly-added docs (skip the first snapshot)
+                    if (pendingListenerInitialized) {
+                        for (DocumentChange change : snapshots.getDocumentChanges()) {
+                            if (change.getType() == DocumentChange.Type.ADDED) {
+                                ConsultationRequest req = toConsultationRequest(change.getDocument());
+                                if (req != null) {
+                                    notifyNewPendingRequest(req);
+                                }
+                            }
+                        }
+                    }
+                    pendingListenerInitialized = true;
+
+                    // Upsert into Room
+                    for (DocumentSnapshot doc : snapshots.getDocuments()) {
+                        ConsultationRequest req = toConsultationRequest(doc);
+                        if (req != null) {
+                            consultationRepository.insert(req);
+                        }
+                    }
+                });
+
+        // Active consultations for this doctor
+        if (doctorId != null && !doctorId.isEmpty()) {
+            activeListener = firestore.collection("consultations")
+                    .whereEqualTo("assignedDoctorId", doctorId)
+                    .addSnapshotListener((snapshots, e) -> {
+                        if (e != null || snapshots == null) return;
+
+                        for (DocumentSnapshot doc : snapshots.getDocuments()) {
+                            ConsultationRequest req = toConsultationRequest(doc);
+                            if (req == null) continue;
+
+                            String status = req.getStatus() != null ? req.getStatus().toLowerCase() : "";
+                            if (!"accepted".equals(status) && !"in-progress".equals(status) && !"completed".equals(status)) {
+                                continue;
+                            }
+                            consultationRepository.insert(req);
+                        }
+                    });
+        }
+    }
+
+    public void stopListening() {
+        if (pendingListener != null) {
+            pendingListener.remove();
+            pendingListener = null;
+        }
+        if (activeListener != null) {
+            activeListener.remove();
+            activeListener = null;
+        }
+    }
+
+    private ConsultationRequest toConsultationRequest(DocumentSnapshot doc) {
+        try {
+            ConsultationRequest req = doc.toObject(ConsultationRequest.class);
+            if (req == null) return null;
+
+            // Ensure requestId is always set
+            if (req.getRequestId() == null || req.getRequestId().isEmpty()) {
+                req.setRequestId(doc.getId());
+            }
+            return req;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private void notifyNewPendingRequest(ConsultationRequest request) {
+        try {
+            String patientName = request.getPatientName() != null ? request.getPatientName() : "Patient";
+            android.content.Intent intent = new android.content.Intent(getApplication(), rw.ac.auca.finalprojectgroupfa.activities.DoctorDashboardActivity.class);
+            rw.ac.auca.finalprojectgroupfa.utils.LocalNotificationUtil.show(
+                    getApplication(),
+                    "New consultation request",
+                    "Pending request for " + patientName,
+                    intent
+            );
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void updateFirestoreConsultation(ConsultationRequest request) {
+        try {
+            if (request == null || request.getRequestId() == null || request.getRequestId().isEmpty()) return;
+            firestore.collection("consultations")
+                    .document(request.getRequestId())
+                    .set(request);
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Override
+    protected void onCleared() {
+        super.onCleared();
+        stopListening();
     }
 
     public void acceptConsultationRequest(ConsultationRequest request, String doctorId, String doctorName) {
@@ -133,6 +255,9 @@ public class DoctorDashboardViewModel extends AndroidViewModel {
                         doctorName
                 );
 
+                // Keep Firestore in sync so the CHW sees updates across devices
+                updateFirestoreConsultation(request);
+
                 // Create encounter on FHIR server
                 fhirRepository.createEncounter(encounter, new FhirRepository.FhirCallback<FhirEncounter>() {
                     @Override
@@ -144,10 +269,6 @@ public class DoctorDashboardViewModel extends AndroidViewModel {
 
                         operationStatus.postValue("Consultation accepted! Encounter created.");
                         isLoading.postValue(false);
-
-                        // Reload data
-                        loadPendingRequests();
-                        loadActiveConsultations();
                     }
 
                     @Override
@@ -155,43 +276,12 @@ public class DoctorDashboardViewModel extends AndroidViewModel {
                         // Even if FHIR fails, the local status is already "accepted" so chat works
                         operationStatus.postValue("Consultation accepted locally. FHIR sync failed: " + errorMessage);
                         isLoading.postValue(false);
-
-                        // Reload data
-                        loadPendingRequests();
-                        loadActiveConsultations();
                     }
                 });
 
             } catch (Exception e) {
                 Log.e("DoctorDashboard", "Error accepting consultation", e);
                 operationStatus.postValue("Error: " + e.getMessage());
-                isLoading.postValue(false);
-            }
-        });
-    }
-
-    private void createEncounterForConsultation(ConsultationRequest request) {
-        FhirEncounter encounter = mapToFhirEncounter(request);
-
-        fhirRepository.createEncounter(encounter, new FhirRepository.FhirCallback<FhirEncounter>() {
-            @Override
-            public void onSuccess(FhirEncounter result) {
-                // Update ServiceRequest status on FHIR server
-                updateServiceRequestStatus(request, "accepted");
-
-                // Save locally
-                consultationRepository.update(request);
-                operationStatus.postValue("Consultation accepted! Encounter created.");
-                isLoading.postValue(false);
-
-                // Reload data
-                loadPendingRequests();
-                loadActiveConsultations();
-            }
-
-            @Override
-            public void onError(String error) {
-                operationStatus.postValue("Failed to create encounter: " + error);
                 isLoading.postValue(false);
             }
         });
@@ -244,11 +334,12 @@ public class DoctorDashboardViewModel extends AndroidViewModel {
 
         // Save locally
         consultationRepository.update(request);
+
+        updateFirestoreConsultation(request);
+
         operationStatus.postValue("Consultation request declined.");
         isLoading.postValue(false);
 
-        // Reload data
-        loadPendingRequests();
     }
 
     public void completeConsultation(ConsultationRequest request) {
@@ -263,11 +354,12 @@ public class DoctorDashboardViewModel extends AndroidViewModel {
 
         // Save locally
         consultationRepository.update(request);
+
+        updateFirestoreConsultation(request);
+
         operationStatus.postValue("Consultation marked as completed.");
         isLoading.postValue(false);
 
-        // Reload data
-        loadActiveConsultations();
     }
 
     private void updateEncounterStatus(ConsultationRequest request, String status) {
@@ -368,7 +460,7 @@ public class DoctorDashboardViewModel extends AndroidViewModel {
             try {
                 // Get counts from the local database
                 int totalPatients = AppDatabase.getDatabase(getApplication())
-                        .patientDao().getPatientCount();
+                        .patientDao().getPatientCountForUser(doctorId);
                         
                 int pendingRequests = AppDatabase.getDatabase(getApplication())
                         .consultationRequestDao().getRequestCountByStatus("pending");

@@ -13,7 +13,7 @@ import androidx.core.app.NotificationCompat;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 import rw.ac.auca.finalprojectgroupfa.R;
-import rw.ac.auca.finalprojectgroupfa.activities.ChatActivity;
+import rw.ac.auca.finalprojectgroupfa.activities.ConsultationDetailActivity;
 import rw.ac.auca.finalprojectgroupfa.activities.DoctorDashboardActivity;
 import rw.ac.auca.finalprojectgroupfa.activities.PatientListActivity;
 import java.util.Map;
@@ -46,8 +46,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
             sendNotification(
                     remoteMessage.getNotification().getTitle(),
                     remoteMessage.getNotification().getBody(),
-                    remoteMessage.getData()
-            );
+                    remoteMessage.getData());
         }
     }
 
@@ -84,7 +83,8 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         }
     }
 
-    private void handleNewConsultationNotification(String title, String message, String consultationId, String patientName) {
+    private void handleNewConsultationNotification(String title, String message, String consultationId,
+            String patientName) {
         // This notification is for doctors - new consultation request
         Intent intent = new Intent(this, DoctorDashboardActivity.class);
         intent.putExtra("SHOW_PENDING", true);
@@ -111,7 +111,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
     private void handleNewMessageNotification(String title, String message, String consultationId) {
         // Notification for new chat message
-        Intent intent = new Intent(this, ChatActivity.class);
+        Intent intent = new Intent(this, ConsultationDetailActivity.class);
         intent.putExtra("CONSULTATION_ID", consultationId);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
@@ -124,25 +124,22 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
         Uri defaultSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
 
-        NotificationCompat.Builder notificationBuilder =
-                new NotificationCompat.Builder(this, CHANNEL_ID)
-                        .setSmallIcon(R.drawable.ic_notification)
-                        .setContentTitle(title)
-                        .setContentText(message)
-                        .setAutoCancel(true)
-                        .setSound(defaultSoundUri)
-                        .setContentIntent(pendingIntent);
+        NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(title)
+                .setContentText(message)
+                .setAutoCancel(true)
+                .setSound(defaultSoundUri)
+                .setContentIntent(pendingIntent);
 
-        NotificationManager notificationManager =
-                (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
         // Create notification channel for Android O and above
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
                     CHANNEL_NAME,
-                    NotificationManager.IMPORTANCE_HIGH
-            );
+                    NotificationManager.IMPORTANCE_HIGH);
             channel.setDescription("Telehealth application notifications");
             notificationManager.createNotificationChannel(channel);
         }

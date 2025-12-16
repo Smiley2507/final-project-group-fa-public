@@ -1,6 +1,5 @@
 package rw.ac.auca.finalprojectgroupfa.repositories;
 
-
 import android.app.Application;
 import androidx.lifecycle.LiveData;
 import rw.ac.auca.finalprojectgroupfa.database.AppDatabase;
@@ -43,6 +42,22 @@ public class ConsultationRepository {
     public void update(ConsultationRequest request) {
         executor.execute(() -> {
             consultationRequestDao.update(request);
+
+            // Sync with Firestore
+            if (request.getRequestId() != null && !request.getRequestId().isEmpty()) {
+                com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                        .collection("consultations")
+                        .document(request.getRequestId())
+                        .set(request)
+                        .addOnSuccessListener(aVoid -> {
+                            // Update sync status locally if needed
+                            request.setSynced(true);
+                            executor.execute(() -> consultationRequestDao.update(request));
+                        })
+                        .addOnFailureListener(e -> {
+                            // Keep synced=false (default)
+                        });
+            }
         });
     }
 

@@ -1,9 +1,19 @@
 package rw.ac.auca.finalprojectgroupfa.viewmodels;
 
 import android.app.Application;
+import android.util.Log;
+
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.gson.Gson;
+
+import java.util.Date;
+import java.util.List;
+
 import rw.ac.auca.finalprojectgroupfa.models.ConsultationRequest;
 import rw.ac.auca.finalprojectgroupfa.models.Patient;
 import rw.ac.auca.finalprojectgroupfa.models.SyncItem;
@@ -12,14 +22,15 @@ import rw.ac.auca.finalprojectgroupfa.models.fhir.FhirServiceRequest;
 import rw.ac.auca.finalprojectgroupfa.repositories.ConsultationRepository;
 import rw.ac.auca.finalprojectgroupfa.repositories.FhirRepository;
 import rw.ac.auca.finalprojectgroupfa.repositories.SyncRepository;
-import com.google.gson.Gson;
-import java.util.Date;
-import java.util.List;
 
 public class ConsultationViewModel extends AndroidViewModel {
+    private static final String TAG = "ConsultationViewModel";
+
     private ConsultationRepository consultationRepository;
     private SyncRepository syncRepository;
     private FhirRepository fhirRepository;
+    private FirebaseFirestore firestore;
+
     private MutableLiveData<Boolean> isLoading = new MutableLiveData<>();
     private MutableLiveData<String> operationStatus = new MutableLiveData<>();
     private Gson gson;
@@ -29,6 +40,7 @@ public class ConsultationViewModel extends AndroidViewModel {
         consultationRepository = new ConsultationRepository(application);
         syncRepository = new SyncRepository(application);
         fhirRepository = new FhirRepository();
+        firestore = FirebaseFirestore.getInstance();
         gson = new Gson();
         isLoading.setValue(false);
     }
@@ -59,16 +71,22 @@ public class ConsultationViewModel extends AndroidViewModel {
             // We just need to add it to the sync queue.
             syncRepository.addToSyncQueue(syncItem);
 
-            // Also, save a local representation for the UI if needed (optional but good practice)
+            // Also, save a local representation for the UI and create a Firestore request doc.
             FhirServiceRequest fhirRequest = gson.fromJson(syncItem.getJsonData(), FhirServiceRequest.class);
             ConsultationRequest localRequest = new ConsultationRequest();
             localRequest.setRequestId(syncItem.getLocalId()); // Use the same local ID
+
+            String chwId = FirebaseAuth.getInstance().getUid();
+            if (chwId != null) {
+                localRequest.setChwId(chwId);
+            }
+
             localRequest.setPatientName(fhirRequest.subject.display);
             localRequest.setPriority(fhirRequest.priority);
             localRequest.setReason(fhirRequest.reasonCode.get(0).text);
             localRequest.setStatus("pending"); // Always pending initially
             localRequest.setRequestedAt(new Date()); // Set current timestamp
-            
+
             // Set patient information directly from parameters (passed from Activity)
             if (patientLocalUUID != null && !patientLocalUUID.isEmpty()) {
                 localRequest.setPatientLocalUUID(patientLocalUUID);
@@ -85,6 +103,8 @@ public class ConsultationViewModel extends AndroidViewModel {
                     }
                 }
             }
+
+            createOrUpdateFirestoreConsultation(localRequest);
             
             // If patientLocalUUID is still not set, try to look it up by FHIR ID
             if ((patientLocalUUID == null || patientLocalUUID.isEmpty()) && 
@@ -116,6 +136,20 @@ public class ConsultationViewModel extends AndroidViewModel {
         } catch (Exception e) {
             operationStatus.postValue("Error saving consultation request: " + e.getMessage());
             isLoading.postValue(false);
+        }
+    }
+
+    private void createOrUpdateFirestoreConsultation(ConsultationRequest request) {
+        try {
+            if (request == null || request.getRequestId() == null || request.getRequestId().isEmpty()) return;
+
+            // Use the requestId as the document ID so chat can use consultations/{requestId}/messages.
+            firestore.collection("consultations")
+                    .document(request.getRequestId())
+                    .set(request)
+                    .addOnFailureListener(e -> Log.w(TAG, "Failed to write consultation to Firestore", e));
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to write consultation to Firestore", e);
         }
     }
 

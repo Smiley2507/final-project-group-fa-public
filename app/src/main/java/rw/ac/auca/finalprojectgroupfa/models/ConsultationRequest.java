@@ -14,18 +14,26 @@ public class ConsultationRequest implements Serializable {
     @NonNull
     public String requestId;
 
+    // Firestore ownership / routing
+    public String chwId;
+    public String chwName;
+
     public String patientId;
     public String patientLocalUUID;
     public String patientName;
     public String priority; // "routine", "urgent", "asap", "stat"
     public String reason;
-    public String status; // "draft", "active", "on-hold", "revoked", "completed"
+    // App status: pending, accepted, in-progress, completed, revoked
+    public String status;
     public String assignedDoctorId;
     public String assignedDoctorName;
     public Date requestedAt;
     public Date acceptedAt;
     public Date completedAt;
+
+    // Local marker (historically used for sync); keep for now
     public boolean synced;
+
     public String patientFhirId;
     public String fhirServiceRequestId;
 
@@ -40,6 +48,12 @@ public class ConsultationRequest implements Serializable {
     // Getters and setters
     public String getRequestId() { return requestId; }
     public void setRequestId(String requestId) { this.requestId = requestId; }
+
+    public String getChwId() { return chwId; }
+    public void setChwId(String chwId) { this.chwId = chwId; }
+
+    public String getChwName() { return chwName; }
+    public void setChwName(String chwName) { this.chwName = chwName; }
 
     public String getPatientId() { return patientId; }
     public void setPatientId(String patientId) { this.patientId = patientId; }

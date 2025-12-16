@@ -7,7 +7,9 @@ import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -17,45 +19,56 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.viewpager2.widget.ViewPager2;
 
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.tabs.TabLayout;
-import com.google.android.material.tabs.TabLayoutMediator;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.util.Collections;
 import java.util.List;
 
 import rw.ac.auca.finalprojectgroupfa.R;
 import rw.ac.auca.finalprojectgroupfa.adapters.ConsultationRequestAdapter;
-import rw.ac.auca.finalprojectgroupfa.adapters.ConsultationsPagerAdapter;
 import rw.ac.auca.finalprojectgroupfa.adapters.KPICardAdapter;
 import rw.ac.auca.finalprojectgroupfa.models.ConsultationRequest;
 import rw.ac.auca.finalprojectgroupfa.models.KPICard;
 import rw.ac.auca.finalprojectgroupfa.utils.HorizontalSpaceItemDecoration;
 import rw.ac.auca.finalprojectgroupfa.viewmodels.DoctorDashboardViewModel;
 
-public class DoctorDashboardActivity extends AppCompatActivity implements ConsultationRequestAdapter.OnConsultationActionListener {
+public class DoctorDashboardActivity extends AppCompatActivity
+        implements ConsultationRequestAdapter.OnConsultationActionListener {
+
     private DoctorDashboardViewModel doctorViewModel;
     private ProgressBar loadingProgress;
     private String currentDoctorId;
     private String currentDoctorName;
 
-    private ViewPager2 consultationsViewPager;
-    private TabLayout consultationsTabLayout;
+    // Layout references
+    private LinearLayout pendingConsultationsLayout;
+    private LinearLayout activeConsultationsLayout;
+    private LinearLayout reportsLayout;
+    private RecyclerView pendingRecyclerView;
+    private RecyclerView activeRecyclerView;
+    private TextView emptyPendingText;
+    private TextView emptyActiveText;
+    private View viewReportsCard;
+
+    // Adapters
+    private ConsultationRequestAdapter pendingAdapter;
+    private ConsultationRequestAdapter activeAdapter;
 
     // KPI Views
     private RecyclerView kpiRecyclerView;
     private KPICardAdapter kpiAdapter;
     private TextView welcomeText;
     private TextView dashboardSummaryText;
-    private MaterialButton viewPatientsButton;
-    private MaterialButton startConsultationButton;
-    private MaterialButton viewScheduleButton;
-    private MaterialButton viewReportsButton;
+
+    // Tab Buttons
+    private Button pendingTab;
+    private Button activeTab;
+    private Button reportsTab;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,29 +77,125 @@ public class DoctorDashboardActivity extends AppCompatActivity implements Consul
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        getSupportActionBar().setTitle("Doctor Dashboard");
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("Doctor Dashboard");
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         initializeViews();
         setupViewModel();
         loadDoctorProfile();
-        setupViewPager();
-        setupClickListeners();
+
+        // Show pending by default
+        showPendingConsultations();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (currentDoctorId != null) {
+            doctorViewModel.startListeningToConsultations(currentDoctorId);
+            doctorViewModel.loadDoctorKPIs(currentDoctorId);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        doctorViewModel.stopListening();
     }
 
     private void initializeViews() {
         loadingProgress = findViewById(R.id.loadingProgress);
-        consultationsTabLayout = findViewById(R.id.consultationsTabLayout);
-        consultationsViewPager = findViewById(R.id.consultationsViewPager);
+
+        // Tab Layouts & Buttons
+        pendingTab = findViewById(R.id.pendingTab);
+        activeTab = findViewById(R.id.activeTab);
+        reportsTab = findViewById(R.id.reportsTab);
+
+        pendingConsultationsLayout = findViewById(R.id.pendingConsultationsLayout);
+        activeConsultationsLayout = findViewById(R.id.activeConsultationsLayout);
+        reportsLayout = findViewById(R.id.reportsLayout);
+
+        pendingRecyclerView = findViewById(R.id.pendingRecyclerView);
+        activeRecyclerView = findViewById(R.id.activeRecyclerView);
+
+        emptyPendingText = findViewById(R.id.emptyPendingText);
+        emptyActiveText = findViewById(R.id.emptyActiveText);
+        viewReportsCard = findViewById(R.id.viewReportsCard);
 
         // Initialize KPI and dashboard views
         welcomeText = findViewById(R.id.welcomeText);
         dashboardSummaryText = findViewById(R.id.dashboardSummaryText);
-        viewPatientsButton = findViewById(R.id.viewPatientsButton);
-        startConsultationButton = findViewById(R.id.startConsultationButton);
-        viewScheduleButton = findViewById(R.id.viewScheduleButton);
-        viewReportsButton = findViewById(R.id.viewReportsButton);
 
         setupKPIRecyclerView();
+        setupConsultationRecyclerViews();
+        setupTabListeners();
+    }
+
+    private void setupConsultationRecyclerViews() {
+        // Pending
+        pendingRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        // Use "doctor" role
+        pendingAdapter = new ConsultationRequestAdapter(Collections.emptyList(), this, "doctor");
+        pendingRecyclerView.setAdapter(pendingAdapter);
+
+        // Active
+        activeRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        activeAdapter = new ConsultationRequestAdapter(Collections.emptyList(), this, "doctor");
+        activeRecyclerView.setAdapter(activeAdapter);
+    }
+
+    private void setupTabListeners() {
+        pendingTab.setOnClickListener(v -> showPendingConsultations());
+        activeTab.setOnClickListener(v -> showActiveConsultations());
+        reportsTab.setOnClickListener(v -> showReports());
+
+        if (viewReportsCard != null) {
+            viewReportsCard.setOnClickListener(v -> {
+                startActivity(new Intent(this, ReportsActivity.class));
+            });
+        }
+    }
+
+    private void showPendingConsultations() {
+        pendingConsultationsLayout.setVisibility(View.VISIBLE);
+        activeConsultationsLayout.setVisibility(View.GONE);
+        reportsLayout.setVisibility(View.GONE);
+
+        updateTabStyle(pendingTab, true);
+        updateTabStyle(activeTab, false);
+        updateTabStyle(reportsTab, false);
+    }
+
+    private void showActiveConsultations() {
+        pendingConsultationsLayout.setVisibility(View.GONE);
+        activeConsultationsLayout.setVisibility(View.VISIBLE);
+        reportsLayout.setVisibility(View.GONE);
+
+        updateTabStyle(pendingTab, false);
+        updateTabStyle(activeTab, true);
+        updateTabStyle(reportsTab, false);
+    }
+
+    private void showReports() {
+        pendingConsultationsLayout.setVisibility(View.GONE);
+        activeConsultationsLayout.setVisibility(View.GONE);
+        reportsLayout.setVisibility(View.VISIBLE);
+
+        updateTabStyle(pendingTab, false);
+        updateTabStyle(activeTab, false);
+        updateTabStyle(reportsTab, true);
+    }
+
+    private void updateTabStyle(Button tab, boolean isActive) {
+        if (isActive) {
+            tab.setTextColor(getColor(android.R.color.white));
+            tab.setBackgroundResource(R.drawable.tab_indicator_active);
+        } else {
+            tab.setTextColor(getColor(R.color.text_secondary));
+            tab.setBackgroundResource(0); // Transparent
+        }
     }
 
     private void setupViewModel() {
@@ -109,12 +218,40 @@ public class DoctorDashboardActivity extends AppCompatActivity implements Consul
                 doctorViewModel.clearStatus();
             }
         });
+
+        // Observe Pending Requests
+        doctorViewModel.getPendingRequests().observe(this, requests -> {
+            if (requests != null && !requests.isEmpty()) {
+                pendingAdapter.setRequests(requests);
+                pendingRecyclerView.setVisibility(View.VISIBLE);
+                emptyPendingText.setVisibility(View.GONE);
+            } else {
+                pendingAdapter.setRequests(Collections.emptyList());
+                pendingRecyclerView.setVisibility(View.GONE);
+                emptyPendingText.setVisibility(View.VISIBLE);
+            }
+        });
+
+        // Observe Active Consultations
+        doctorViewModel.getActiveConsultations().observe(this, consultations -> {
+            if (consultations != null && !consultations.isEmpty()) {
+                activeAdapter.setRequests(consultations);
+                activeRecyclerView.setVisibility(View.VISIBLE);
+                emptyActiveText.setVisibility(View.GONE);
+            } else {
+                activeAdapter.setRequests(Collections.emptyList());
+                activeRecyclerView.setVisibility(View.GONE);
+                emptyActiveText.setVisibility(View.VISIBLE);
+            }
+        });
     }
 
     private void loadDoctorProfile() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user != null) {
             this.currentDoctorId = user.getUid();
+            doctorViewModel.startListeningToConsultations(this.currentDoctorId);
+
             FirebaseFirestore.getInstance().collection("users").document(currentDoctorId)
                     .get()
                     .addOnSuccessListener(documentSnapshot -> {
@@ -125,8 +262,8 @@ public class DoctorDashboardActivity extends AppCompatActivity implements Consul
                             }
                             doctorViewModel.loadDoctorKPIs(currentDoctorId);
                         } else {
-                            Toast.makeText(this, "Doctor profile not found.", Toast.LENGTH_SHORT).show();
-                            this.currentDoctorName = "Unknown Doctor";
+                            // Warn but don't fail, maybe name is not set
+                            this.currentDoctorName = "Doctor";
                             if (welcomeText != null) {
                                 welcomeText.setText(getString(R.string.welcome_doctor, this.currentDoctorName));
                             }
@@ -135,31 +272,13 @@ public class DoctorDashboardActivity extends AppCompatActivity implements Consul
                     })
                     .addOnFailureListener(e -> {
                         Toast.makeText(this, "Failed to load doctor name.", Toast.LENGTH_SHORT).show();
-                        this.currentDoctorName = "Unknown Doctor";
-                        if (welcomeText != null) {
-                            welcomeText.setText(getString(R.string.welcome_doctor, this.currentDoctorName));
-                        }
+                        this.currentDoctorName = "Doctor";
                         doctorViewModel.loadDoctorKPIs(currentDoctorId);
                     });
         } else {
             Toast.makeText(this, "Error: No authenticated user found.", Toast.LENGTH_SHORT).show();
             logoutUser();
         }
-    }
-
-    private void setupViewPager() {
-        ConsultationsPagerAdapter adapter = new ConsultationsPagerAdapter(this);
-        consultationsViewPager.setAdapter(adapter);
-
-        new TabLayoutMediator(consultationsTabLayout, consultationsViewPager,
-                (tab, position) -> {
-                    if (position == 0) {
-                        tab.setText("Pending");
-                    } else {
-                        tab.setText("Active");
-                    }
-                }
-        ).attach();
     }
 
     private void setupKPIRecyclerView() {
@@ -173,7 +292,8 @@ public class DoctorDashboardActivity extends AppCompatActivity implements Consul
     }
 
     private void updateDashboardSummary(List<KPICard> kpiCards) {
-        if (dashboardSummaryText == null) return;
+        if (dashboardSummaryText == null)
+            return;
 
         int pendingRequests = 0;
         int activeConsultations = 0;
@@ -198,48 +318,6 @@ public class DoctorDashboardActivity extends AppCompatActivity implements Consul
         dashboardSummaryText.setText(summary);
     }
 
-    private void setupClickListeners() {
-        viewPatientsButton.setOnClickListener(v -> {
-            startActivity(new Intent(this, PatientListActivity.class));
-        });
-
-        startConsultationButton.setOnClickListener(v -> {
-            // You can decide where this should lead. Maybe to the active consultations tab?
-            consultationsViewPager.setCurrentItem(1);
-        });
-
-        viewScheduleButton.setOnClickListener(v -> {
-            Toast.makeText(this, "Schedule feature not implemented yet.", Toast.LENGTH_SHORT).show();
-        });
-
-        viewReportsButton.setOnClickListener(v -> {
-            startActivity(new Intent(this, ReportsActivity.class));
-        });
-
-        com.google.android.material.bottomnavigation.BottomNavigationView bottomNavigationView = findViewById(R.id.bottomNavigationView);
-        bottomNavigationView.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.navigation_home) {
-                // Already on Home
-                return true;
-            } else if (itemId == R.id.navigation_patients) {
-                startActivity(new Intent(this, PatientListActivity.class));
-                return true;
-            } else if (itemId == R.id.navigation_consultations) {
-                // Scroll to consultations tab
-                consultationsViewPager.setCurrentItem(0);
-                return true;
-            } else if (itemId == R.id.navigation_reports) {
-                startActivity(new Intent(this, ReportsActivity.class));
-                return true;
-            } else if (itemId == R.id.navigation_profile) {
-                Toast.makeText(this, "Profile feature not implemented yet.", Toast.LENGTH_SHORT).show();
-                return true;
-            }
-            return false;
-        });
-    }
-
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.dashboard_menu, menu);
@@ -248,6 +326,10 @@ public class DoctorDashboardActivity extends AppCompatActivity implements Consul
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            onBackPressed();
+            return true;
+        }
         if (item.getItemId() == R.id.action_logout) {
             logoutUser();
             return true;
@@ -279,7 +361,7 @@ public class DoctorDashboardActivity extends AppCompatActivity implements Consul
 
     @Override
     public void onStartConsultation(ConsultationRequest request) {
-        Intent intent = new Intent(this, ChatActivity.class);
+        Intent intent = new Intent(this, ConsultationDetailActivity.class);
         intent.putExtra("CONSULTATION_REQUEST", request);
         startActivity(intent);
     }
@@ -305,7 +387,6 @@ public class DoctorDashboardActivity extends AppCompatActivity implements Consul
         builder.show();
     }
 
-
     @Override
     public void onCompleteConsultation(ConsultationRequest request) {
         doctorViewModel.completeConsultation(request);
@@ -313,7 +394,8 @@ public class DoctorDashboardActivity extends AppCompatActivity implements Consul
 
     @Override
     public void onViewDetails(ConsultationRequest request) {
-        // Implementation can be added to show more details
-        Toast.makeText(this, "Viewing details for " + request.getPatientName(), Toast.LENGTH_SHORT).show();
+        rw.ac.auca.finalprojectgroupfa.dialogs.ConsultationDetailDialogFragment dialog = rw.ac.auca.finalprojectgroupfa.dialogs.ConsultationDetailDialogFragment
+                .newInstance(request);
+        dialog.show(getSupportFragmentManager(), "ConsultationDetailDialog");
     }
 }

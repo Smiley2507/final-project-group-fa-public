@@ -7,7 +7,7 @@ import java.util.List;
 
 @Dao
 public interface ConsultationRequestDao {
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insert(ConsultationRequest request);
 
     @Update

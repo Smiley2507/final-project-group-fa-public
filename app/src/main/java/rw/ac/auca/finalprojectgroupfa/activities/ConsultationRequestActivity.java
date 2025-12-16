@@ -10,6 +10,7 @@ import android.view.View;
 import android.widget.*;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.work.Constraints;
 import androidx.work.NetworkType;
@@ -19,6 +20,7 @@ import androidx.work.WorkManager;
 import rw.ac.auca.finalprojectgroupfa.R;
 import rw.ac.auca.finalprojectgroupfa.models.Patient;
 import rw.ac.auca.finalprojectgroupfa.models.SyncItem;
+import rw.ac.auca.finalprojectgroupfa.utils.LocalNotificationUtil;
 import rw.ac.auca.finalprojectgroupfa.utils.NetworkUtils;
 import rw.ac.auca.finalprojectgroupfa.viewmodels.ConsultationViewModel;
 import rw.ac.auca.finalprojectgroupfa.workers.SyncWorker;
@@ -37,6 +39,13 @@ public class ConsultationRequestActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_consultation_request);
+
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("Request Consultation");
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         // Get patient data from intent
         currentPatient = (Patient) getIntent().getSerializableExtra("PATIENT");
@@ -86,6 +95,15 @@ public class ConsultationRequestActivity extends AppCompatActivity {
             if (status != null) {
                 if (status.contains("successfully") || status.contains("saved offline")) {
                     Toast.makeText(this, status, Toast.LENGTH_LONG).show();
+
+                    // Local confirmation notification (shippable, no backend)
+                    LocalNotificationUtil.show(
+                            this,
+                            "Consultation request sent",
+                            "Waiting for doctor response.",
+                            new android.content.Intent(this, ChwConsultationListActivity.class)
+                    );
+
                     finish(); // Close activity on success
                 } else {
                     Toast.makeText(this, status, Toast.LENGTH_LONG).show();
@@ -203,5 +221,11 @@ public class ConsultationRequestActivity extends AppCompatActivity {
                 .build();
 
         WorkManager.getInstance(this).enqueue(syncWorkRequest);
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        onBackPressed();
+        return true;
     }
 }

@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.google.firebase.auth.FirebaseAuth;
 
 import java.util.List;
@@ -35,12 +36,10 @@ public class ChwDashboardActivity extends AppCompatActivity {
     private KPICardAdapter kpiAdapter;
     private TextView welcomeText;
     private TextView dashboardSummaryText;
-    private MaterialButton patientsButton;
-    private MaterialButton consultationsButton;
-    private MaterialButton addPatientButton;
-    private MaterialButton recordVitalsButton;
-    private MaterialButton requestConsultationButton;
-    private MaterialButton viewPatientsButton;
+    private MaterialButton addPatientCard;
+
+    private MaterialButton patientsListCard;
+    private MaterialButton consultationsListCard;
     private String currentChwId;
     private String currentChwName;
 
@@ -51,14 +50,17 @@ public class ChwDashboardActivity extends AppCompatActivity {
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        getSupportActionBar().setTitle(R.string.chw_dashboard_title);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(R.string.chw_dashboard_title);
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
 
         // Initialize views
         initializeViews();
-        
+
         // Setup ViewModel
         setupViewModel();
-        
+
         // Load CHW profile and KPI data
         loadChwProfile();
     }
@@ -68,18 +70,16 @@ public class ChwDashboardActivity extends AppCompatActivity {
         loadingProgress = findViewById(R.id.loadingProgress);
         welcomeText = findViewById(R.id.welcomeText);
         dashboardSummaryText = findViewById(R.id.dashboardSummaryText);
-        
-        // Initialize buttons
-        patientsButton = findViewById(R.id.patientsButton);
-        consultationsButton = findViewById(R.id.consultationsButton);
-        addPatientButton = findViewById(R.id.addPatientButton);
-        recordVitalsButton = findViewById(R.id.recordVitalsButton);
-        requestConsultationButton = findViewById(R.id.requestConsultationButton);
-        viewPatientsButton = findViewById(R.id.viewPatientsButton);
-        
+
+        // Initialize action cards
+        addPatientCard = findViewById(R.id.addPatientCard);
+
+        patientsListCard = findViewById(R.id.patientsListCard);
+        consultationsListCard = findViewById(R.id.consultationsListCard);
+
         // Setup KPI RecyclerView
         setupKPIRecyclerView();
-        
+
         // Set click listeners
         setupClickListeners();
     }
@@ -89,7 +89,7 @@ public class ChwDashboardActivity extends AppCompatActivity {
         kpiRecyclerView.setLayoutManager(new GridLayoutManager(this, 2));
         kpiAdapter = new KPICardAdapter();
         kpiRecyclerView.setAdapter(kpiAdapter);
-        
+
         // Add spacing between KPI cards
         int spacingInPixels = getResources().getDimensionPixelSize(R.dimen.kpi_card_spacing);
         kpiRecyclerView.addItemDecoration(new HorizontalSpaceItemDecoration(spacingInPixels));
@@ -102,7 +102,7 @@ public class ChwDashboardActivity extends AppCompatActivity {
         viewModel.getIsLoading().observe(this, isLoading -> {
             loadingProgress.setVisibility(isLoading ? View.VISIBLE : View.GONE);
         });
-        
+
         // Observe KPI data
         viewModel.getChwKPIs().observe(this, kpiCards -> {
             if (kpiCards != null && !kpiCards.isEmpty()) {
@@ -110,7 +110,7 @@ public class ChwDashboardActivity extends AppCompatActivity {
                 updateDashboardSummary(kpiCards);
             }
         });
-        
+
         // Observe operation status for errors
         viewModel.getOperationStatus().observe(this, status -> {
             if (status != null && !status.isEmpty()) {
@@ -124,24 +124,27 @@ public class ChwDashboardActivity extends AppCompatActivity {
         // Get current user ID from Firebase Auth
         String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
         this.currentChwId = userId;
-        
+
         // In a real app, you would fetch the CHW's name from Firestore
         // For now, we'll use a placeholder
         this.currentChwName = "CHW User";
         welcomeText.setText(getString(R.string.welcome_chw, currentChwName));
-        
+
+        viewModel.startListeningToConsultations(currentChwId);
+
         // Load KPI data
         viewModel.loadChwKPIs(currentChwId);
     }
 
     private void updateDashboardSummary(List<KPICard> kpiCards) {
-        if (dashboardSummaryText == null) return;
-        
+        if (dashboardSummaryText == null)
+            return;
+
         // Find the relevant KPIs
         int pendingRequests = 0;
         int activeConsultations = 0;
         int completedToday = 0;
-        
+
         for (KPICard card : kpiCards) {
             if (card.getTitle().equals(getString(R.string.kpi_pending_requests))) {
                 try {
@@ -163,100 +166,57 @@ public class ChwDashboardActivity extends AppCompatActivity {
                 }
             }
         }
-        
+
         // Build the summary text
         StringBuilder summary = new StringBuilder();
-        
+
         if (pendingRequests > 0) {
             summary.append(getResources().getQuantityString(
-                R.plurals.pending_requests_summary, 
-                pendingRequests, 
-                pendingRequests
-            ));
+                    R.plurals.pending_requests_summary,
+                    pendingRequests,
+                    pendingRequests));
         }
-        
+
         if (activeConsultations > 0) {
-            if (summary.length() > 0) summary.append("\n");
+            if (summary.length() > 0)
+                summary.append("\n");
             summary.append(getResources().getQuantityString(
-                R.plurals.active_consultations_summary,
-                activeConsultations,
-                activeConsultations
-            ));
+                    R.plurals.active_consultations_summary,
+                    activeConsultations,
+                    activeConsultations));
         }
-        
+
         if (completedToday > 0) {
-            if (summary.length() > 0) summary.append("\n");
+            if (summary.length() > 0)
+                summary.append("\n");
             summary.append(getResources().getQuantityString(
-                R.plurals.completed_today_summary,
-                completedToday,
-                completedToday
-            ));
+                    R.plurals.completed_today_summary,
+                    completedToday,
+                    completedToday));
         }
-        
+
         // If no data yet, show a default message
         if (summary.length() == 0) {
             summary.append(getString(R.string.no_activity_summary));
         }
-        
+
         dashboardSummaryText.setText(summary.toString());
     }
 
     private void setupClickListeners() {
-        // Existing click listeners
-        patientsButton.setOnClickListener(v -> {
-            startActivity(new Intent(ChwDashboardActivity.this, PatientListActivity.class));
-        });
-
-        consultationsButton.setOnClickListener(v -> {
-            startActivity(new Intent(ChwDashboardActivity.this, ChwConsultationListActivity.class));
-        });
-
-        // Add click listeners for quick action buttons
-        if (addPatientButton != null) {
-            addPatientButton.setOnClickListener(v -> {
-                startActivity(new Intent(this, AddPatientActivity.class));
-            });
+        if (patientsListCard != null) {
+            patientsListCard.setOnClickListener(v -> startActivity(new Intent(this, PatientListActivity.class)));
         }
 
-        if (recordVitalsButton != null) {
-            recordVitalsButton.setOnClickListener(v -> {
-                startActivity(new Intent(this, VitalsActivity.class));
-            });
+        if (consultationsListCard != null) {
+            consultationsListCard
+                    .setOnClickListener(v -> startActivity(new Intent(this, ChwConsultationListActivity.class)));
         }
 
-        if (requestConsultationButton != null) {
-            requestConsultationButton.setOnClickListener(v -> {
-                startActivity(new Intent(this, ConsultationRequestActivity.class));
-            });
+        if (addPatientCard != null) {
+            addPatientCard.setOnClickListener(v -> startActivity(new Intent(this, AddPatientActivity.class)));
         }
 
-        if (viewPatientsButton != null) {
-            viewPatientsButton.setOnClickListener(v -> {
-                startActivity(new Intent(this, PatientListActivity.class));
-            });
-        }
-
-        com.google.android.material.bottomnavigation.BottomNavigationView bottomNavigationView = findViewById(R.id.bottomNavigationView);
-        bottomNavigationView.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.navigation_home) {
-                // Already on Home
-                return true;
-            } else if (itemId == R.id.navigation_patients) {
-                startActivity(new Intent(this, PatientListActivity.class));
-                return true;
-            } else if (itemId == R.id.navigation_consultations) {
-                startActivity(new Intent(this, ChwConsultationListActivity.class));
-                return true;
-            } else if (itemId == R.id.navigation_reports) {
-                 Toast.makeText(this, "Reports are for Doctors only.", Toast.LENGTH_SHORT).show();
-                return true;
-            } else if (itemId == R.id.navigation_profile) {
-                Toast.makeText(this, "Profile feature not implemented yet.", Toast.LENGTH_SHORT).show();
-                return true;
-            }
-            return false;
-        });
     }
 
     @Override
@@ -267,6 +227,10 @@ public class ChwDashboardActivity extends AppCompatActivity {
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            onBackPressed();
+            return true;
+        }
         if (item.getItemId() == R.id.action_logout) {
             logoutUser();
             return true;

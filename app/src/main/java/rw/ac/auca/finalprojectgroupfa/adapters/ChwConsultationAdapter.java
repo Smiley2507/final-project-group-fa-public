@@ -20,21 +20,29 @@ public class ChwConsultationAdapter extends RecyclerView.Adapter<ChwConsultation
     private List<ConsultationRequest> consultations;
     private final OnChwConsultationListener listener;
     private final SimpleDateFormat dateFormat;
+    private final String userRole;
 
     public interface OnChwConsultationListener {
         void onStartChat(ConsultationRequest request);
+
         void onViewDetails(ConsultationRequest request);
     }
 
-    public ChwConsultationAdapter(List<ConsultationRequest> consultations, OnChwConsultationListener listener) {
+    public ChwConsultationAdapter(List<ConsultationRequest> consultations, OnChwConsultationListener listener,
+            String userRole) {
         this.consultations = consultations;
         this.listener = listener;
+        this.userRole = userRole;
         this.dateFormat = new SimpleDateFormat("MMM dd, yyyy", Locale.getDefault());
     }
 
     public void setConsultations(List<ConsultationRequest> consultations) {
         this.consultations = consultations;
         notifyDataSetChanged();
+    }
+
+    public List<ConsultationRequest> getConsultations() {
+        return consultations;
     }
 
     @NonNull
@@ -48,7 +56,7 @@ public class ChwConsultationAdapter extends RecyclerView.Adapter<ChwConsultation
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         ConsultationRequest request = consultations.get(position);
-        holder.bind(request, listener);
+        holder.bind(request, listener, userRole);
     }
 
     @Override
@@ -71,19 +79,22 @@ public class ChwConsultationAdapter extends RecyclerView.Adapter<ChwConsultation
             startChatButton = itemView.findViewById(R.id.startChatButton);
         }
 
-        public void bind(final ConsultationRequest request, final OnChwConsultationListener listener) {
+        public void bind(final ConsultationRequest request, final OnChwConsultationListener listener, String userRole) {
             patientName.setText("For: " + request.getPatientName());
             requestReason.setText(request.getReason());
             if (request.getRequestedAt() != null) {
                 requestDate.setText("Requested: " + dateFormat.format(request.getRequestedAt()));
             }
 
-            // Set status text and color, including sync indicator
-            updateStatus(request.getStatus(), request.isSynced());
+            // Set status text and color
+            updateStatus(request.getStatus());
 
             // Allow CHW to start chat once the doctor has accepted (or while in-progress)
+            // But hide if user is Doctor (doctor doesn't start chat from here, usually)
             String status = request.getStatus() != null ? request.getStatus().toLowerCase() : "pending";
-            if ("accepted".equals(status) || "in-progress".equals(status)) {
+            boolean isChattable = "accepted".equals(status) || "in-progress".equals(status);
+
+            if (isChattable && !"doctor".equalsIgnoreCase(userRole)) {
                 startChatButton.setVisibility(View.VISIBLE);
                 startChatButton.setOnClickListener(v -> listener.onStartChat(request));
             } else {
@@ -93,22 +104,23 @@ public class ChwConsultationAdapter extends RecyclerView.Adapter<ChwConsultation
             itemView.setOnClickListener(v -> listener.onViewDetails(request));
         }
 
-        private void updateStatus(String status, boolean isSynced) {
-            if (status == null) status = "pending";
-            // Append a tiny sync hint, e.g. "PENDING • OFFLINE" vs "APPROVED • SYNCED"
-            String syncLabel = isSynced ? "SYNCED" : "OFFLINE";
-            requestStatus.setText(status.toUpperCase() + " • " + syncLabel);
+        private void updateStatus(String status) {
+            if (status == null)
+                status = "pending";
+
+            requestStatus.setText(status.toUpperCase());
 
             int colorResId;
             switch (status.toLowerCase()) {
-                case "approved":
-                    colorResId = isSynced ? R.color.green : R.color.orange;
+                case "accepted":
+                case "in-progress":
+                    colorResId = R.color.green;
                     break;
-                case "declined":
+                case "revoked":
                     colorResId = R.color.red;
                     break;
                 case "completed":
-                    colorResId = isSynced ? R.color.dark_gray : R.color.orange;
+                    colorResId = R.color.dark_gray;
                     break;
                 case "pending":
                 default:

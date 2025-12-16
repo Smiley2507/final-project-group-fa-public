@@ -77,11 +77,14 @@ public class LoginActivity extends AppCompatActivity {
     private void setupViewModel() {
         authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
-        // This observer is now handled by SplashActivity. We remove its logic to prevent loops.
+        // For email/password login (Admin), route through SplashActivity so the same status/role checks apply.
         authViewModel.getCurrentUser().observe(this, user -> {
-            // The logic to navigate to dashboard is now in SplashActivity and OtpVerificationActivity.
-            // Leaving this observer empty or removing it is fine.
-            // If we receive a user here, it means they are already logged in, but SplashActivity should have caught it.
+            if (user == null) return;
+            Intent intent = new Intent(this, SplashActivity.class);
+            intent.putExtra("skipDelay", true);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
         });
 
         authViewModel.getAuthError().observe(this, error -> {
@@ -122,6 +125,9 @@ public class LoginActivity extends AppCompatActivity {
         if ("Community Health Worker (CHW)".equals(role) || "Doctor/Nurse".equals(role)) {
             phoneAuthLayout.setVisibility(View.VISIBLE);
             emailAuthLayout.setVisibility(View.GONE);
+        } else if ("Admin".equals(role)) {
+            phoneAuthLayout.setVisibility(View.GONE);
+            emailAuthLayout.setVisibility(View.VISIBLE);
         } else {
             phoneAuthLayout.setVisibility(View.GONE);
             emailAuthLayout.setVisibility(View.GONE);

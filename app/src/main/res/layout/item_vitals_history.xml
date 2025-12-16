@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    app:cardCornerRadius="8dp"
-    app:cardElevation="2dp">
+    android:layout_margin="@dimen/card_margin"
+    app:cardCornerRadius="@dimen/card_radius"
+    app:cardElevation="@dimen/card_elevation">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:padding="@dimen/card_padding"
         android:background="?android:attr/selectableItemBackground">
 
         <!-- Header Row -->
@@ -19,7 +19,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginBottom="8dp">
+            android:layout_marginBottom="@dimen/spacing_small">
 
             <TextView
                 android:id="@+id/dateText"
@@ -27,19 +27,17 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Date"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="#333333" />
+                android:textAppearance="@style/TextAppearance.App.TitleSmall" />
 
             <TextView
                 android:id="@+id/syncStatusText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Synced"
-                android:textSize="12sp"
+                android:textAppearance="@style/TextAppearance.App.LabelSmall"
                 android:textColor="@android:color/white"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
+                android:paddingHorizontal="@dimen/spacing_small"
+                android:paddingVertical="@dimen/spacing_tiny"
                 android:background="@drawable/sync_status_background" />
 
         </LinearLayout>
@@ -50,9 +48,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Vitals summary"
-            android:textSize="14sp"
-            android:textColor="#666666"
-            android:layout_marginBottom="8dp" />
+            android:textAppearance="@style/TextAppearance.App.BodyMedium"
+            android:layout_marginBottom="@dimen/spacing_small" />
 
         <!-- Symptoms (conditionally visible) -->
         <TextView
@@ -60,12 +57,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Symptoms: ..."
-            android:textSize="12sp"
-            android:textColor="#888888"
+            android:textAppearance="@style/TextAppearance.App.Caption"
             android:maxLines="2"
             android:ellipsize="end"
             android:visibility="gone" />
 
     </LinearLayout>
 
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

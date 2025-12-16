@@ -4,20 +4,18 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F5F5F5">
+    android:background="?android:attr/colorBackground">
 
-    <!-- Header -->
-    <TextView
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Admin Panel"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        android:gravity="center"
-        android:padding="16dp"
-        android:background="@android:color/white"
-        android:elevation="4dp"
-        android:textColor="#2196F3" />
+        android:layout_height="?attr/actionBarSize"
+        android:background="?attr/colorPrimary"
+        app:navigationIconTint="?attr/colorOnPrimary"
+        app:popupTheme="@style/ThemeOverlay.MaterialComponents.Light"
+        app:theme="@style/ThemeOverlay.MaterialComponents.Dark.ActionBar"
+        app:title="Admin Panel"
+        app:titleTextColor="?attr/colorOnPrimary" />
 
     <!-- Tabs -->
     <LinearLayout
@@ -30,31 +28,31 @@
         <Button
             android:id="@+id/userManagementTab"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:text="User Management"
-            android:background="@android:color/transparent"
-            android:textColor="#333333"
+            android:background="@drawable/admin_tab_selector"
+            android:textColor="@color/admin_tab_text_color"
             android:textAllCaps="false" />
 
         <Button
             android:id="@+id/analyticsTab"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:text="Analytics"
-            android:background="@android:color/transparent"
-            android:textColor="#333333"
+            android:background="@drawable/admin_tab_selector"
+            android:textColor="@color/admin_tab_text_color"
             android:textAllCaps="false" />
 
         <Button
             android:id="@+id/systemLogsTab"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:text="System Logs"
-            android:background="@android:color/transparent"
-            android:textColor="#333333"
+            android:background="@drawable/admin_tab_selector"
+            android:textColor="@color/admin_tab_text_color"
             android:textAllCaps="false" />
 
     </LinearLayout>
@@ -92,7 +90,7 @@
                     android:id="@+id/pendingUsersRecyclerView"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="24dp" />
+                    android:layout_marginBottom="12dp" />
 
                 <TextView
                     android:id="@+id/emptyPendingText"
@@ -102,7 +100,34 @@
                     android:textSize="16sp"
                     android:textColor="#666666"
                     android:gravity="center"
-                    android:padding="32dp"
+                    android:padding="24dp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="All Users"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#333333"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginBottom="16dp" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/allUsersRecyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp" />
+
+                <TextView
+                    android:id="@+id/emptyAllUsersText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="No users found"
+                    android:textSize="16sp"
+                    android:textColor="#666666"
+                    android:gravity="center"
+                    android:padding="24dp"
                     android:visibility="gone" />
 
             </LinearLayout>

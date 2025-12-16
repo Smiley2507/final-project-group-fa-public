@@ -36,6 +36,7 @@
             android:name=".activities.PatientListActivity"
             android:label="Patient List"
             android:parentActivityName=".activities.ChwDashboardActivity" />
+
         <activity
             android:name=".activities.SplashActivity"
             android:exported="true">
@@ -44,6 +45,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".activities.PendingApprovalActivity"
+            android:exported="false" />
 
         <!-- Make sure your LoginActivity no longer has the LAUNCHER intent filter -->
         <activity
@@ -76,9 +81,14 @@
             android:label="Doctor Dashboard"
             android:parentActivityName=".activities.LoginActivity" />
         <activity
-            android:name=".activities.ChatActivity"
-            android:label="Teleconsultation"
-            android:parentActivityName=".activities.DoctorDashboardActivity" />
+            android:name=".activities.ConsultationDetailsActivity"
+            android:exported="false"
+            android:label="@string/title_activity_consultation_details"
+            android:theme="@style/Theme.FinalProjectGroupFA" />
+        <activity
+            android:name=".activities.ConsultationDetailActivity"
+            android:label="Consultation Details"
+            android:parentActivityName=".activities.ChwDashboardActivity" />
         <activity
             android:name=".activities.VideoCallActivity"
             android:label="Video Call"
@@ -112,6 +122,7 @@
             android:name=".activities.ReportsActivity"
             android:label="Medical Reports"
             android:parentActivityName=".activities.DoctorDashboardActivity" />
+            <activity android:name=".activities.VitalsDetailActivity" />
 
     </application>
 

@@ -42,7 +42,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textColor="@color/gray"
+                android:textColor="@android:color/white"
                 android:textSize="16sp"
                 tools:text="35 years • Male • Nyarugenge" />
 
@@ -51,7 +51,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textColor="@color/gray"
+                android:textColor="@android:color/white"
                 android:textSize="16sp"
                 tools:text="Contact: 0788123456" />
         </LinearLayout>

@@ -5,25 +5,26 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="@dimen/spacing_small"
+    android:layout_marginStart="@dimen/spacing_tiny"
+    android:layout_marginEnd="@dimen/spacing_tiny"
+    android:layout_marginTop="@dimen/spacing_small"
+    android:layout_marginBottom="@dimen/spacing_small"
     style="@style/Widget.FinalProjectGroupFA.KPICard"
     app:cardElevation="@dimen/card_elevation"
-    app:strokeColor="@color/blue_100"
+    app:strokeColor="?attr/colorOutlineVariant"
     app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="@dimen/padding_medium">
+        android:padding="@dimen/card_padding">
 
         <TextView
             android:id="@+id/kpiTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/blue_800"
-            android:textSize="@dimen/text_size_medium"
-            android:textStyle="bold"
+            android:textAppearance="@style/TextAppearance.App.KPI.Label"
             android:maxLines="1"
             android:ellipsize="end"
             tools:text="Total Patients" />
@@ -33,9 +34,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_small"
-            android:textColor="@color/blue_700"
-            android:textSize="@dimen/text_size_display"
-            android:textStyle="bold"
+            android:textAppearance="@style/TextAppearance.App.KPI.Value"
             tools:text="1,234" />
 
         <LinearLayout
@@ -51,7 +50,7 @@
                 android:layout_height="@dimen/icon_size_medium"
                 android:layout_marginEnd="@dimen/spacing_small"
                 android:src="@drawable/ic_person"
-                android:tint="@color/blue_500"
+                android:tint="?attr/colorPrimary"
                 tools:ignore="ContentDescription" />
 
             <TextView
@@ -59,8 +58,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textColor="@color/blue_600"
-                android:textSize="@dimen/text_size_small"
+                android:textAppearance="@style/TextAppearance.App.Caption"
                 tools:text="+12% from last month" />
         </LinearLayout>
     </LinearLayout>

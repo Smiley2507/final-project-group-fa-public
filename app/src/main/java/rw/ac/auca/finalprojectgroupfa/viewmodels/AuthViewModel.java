@@ -89,6 +89,8 @@ public class AuthViewModel extends ViewModel {
                     if (task.isSuccessful()) {
                         FirebaseUser firebaseUser = firebaseAuth.getCurrentUser();
                         if (firebaseUser != null) {
+                            // Trigger UI navigation immediately; role/status routing happens in SplashActivity.
+                            currentUser.setValue(new User());
                             fetchUserData(firebaseUser.getUid());
                         }
                     } else {

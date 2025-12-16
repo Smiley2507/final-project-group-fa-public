@@ -86,22 +86,22 @@ Users:
 # 5. System Diagrams
 
 ## 5.1 Use Case Diagram  
-![Use Case Diagram](media/telehealth_usecasediagram.jpg)
+![Use Case Diagram](media/telehealth_usecase.png)
 
 ---
 
 ## 5.2 Class Diagram  
-![Class Diagram](media/telehealth_classdiagram.png)
+![Class Diagram](media/telehealth_class.png)
 
 ---
 
 ## 5.3 Data Flow Diagram – Level 0  
-![DFD Level 0](media/telehealth_dfd_0.png)
+![DFD Level 0](media/telehealth_dfd0.png)
 
 ---
 
 ## 5.3 Data Flow Diagram – Level 1  
-![DFD Level 1](media/telehealth_dfd_1.png)
+![DFD Level 1](media/telehealth_dfd1.png)
 
 ---
 
